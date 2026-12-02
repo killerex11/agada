@@ -1,0 +1,32 @@
+/* Custom styles for the cosmetologist's portfolio */
+body {
+    font-family: 'Manrope', sans-serif;
+}
+
+h1, h2, h3, .font-heading {
+    font-family: 'Cormorant Garamond', serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Custom transition for buttons */
+.btn-transition {
+    transition: all 0.3s ease;
+}
+
+.tab-btn {
+    padding: 0.6rem 1.4rem;
+    border-radius: 9999px;
+    border: 1px solid #C8A98E;
+    color: #1F1F1F;
+    font-size: 0.9rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    background-color: transparent;
+}
+.tab-btn:hover, .tab-btn.active {
+    background-color: #C8A98E;
+    color: #FFFFFF;
+}
