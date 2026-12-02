@@ -140,9 +140,6 @@ function renderServices() {
         });
     });
 
-    if (services.length > 0) {
-        initQuiz();
-    }
 }
 
 
@@ -159,6 +156,7 @@ function renderCategory(category) {
                 <span class="text-lg font-bold">${s.price}</span>
             </div>
             <a href="https://t.me/+XXXXXXXXXX?text=${encodeURIComponent('Здравствуйте! Хочу записаться на процедуру: ' + s.title)}" 
+               target="_blank" rel="noopener noreferrer"
                class="mt-4 block text-center py-2 bg-powder text-white rounded-full text-sm font-bold hover:bg-opacity-90 transition-all">
                Записаться
             </a>

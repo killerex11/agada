@@ -142,9 +142,11 @@ function startCustomQuiz() {
                     <div class="flex justify-center gap-6 text-sm font-medium text-graphite/70 pt-2">
                         <span>Длительность: <strong class="text-graphite">${service.duration}</strong></span>
                         <span>Стоимость: <strong class="text-graphite">${service.price}</strong></span>
+                        <button type="button" id="quiz-details-btn" class="text-xs font-semibold text-powder hover:underline cursor-pointer">Подробнее о процедуре ↓</button>
                     </div>
+                    <div id="quiz-details-text" class="hidden max-w-lg mx-auto mt-2 p-4 rounded-2xl bg-white/60 border border-powder/20 text-xs text-graphite/80 leading-relaxed text-left">${(window.PROTOCOLS && window.PROTOCOLS[service.title]) || ''}</div>
                     <div class="pt-4 flex flex-col sm:flex-row justify-center gap-3">
-                        <a href="https://t.me{tgText}" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
+                        <a href="https://t.me/#" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
                             Записаться в Telegram
                         </a>
                         <button id="quiz-edit-last" class="px-6 py-3.5 border border-powder/40 text-graphite rounded-full text-sm font-medium hover:border-powder cursor-pointer">
@@ -166,8 +168,18 @@ function startCustomQuiz() {
                 currentStep = 0;
                 render();
             });
+
+            const detailsBtn = document.getElementById('quiz-details-btn');
+            const detailsText = document.getElementById('quiz-details-text');
+            if (detailsBtn && detailsText) {
+                detailsBtn.addEventListener('click', () => {
+                    const isHidden = detailsText.classList.toggle('hidden');
+                    detailsBtn.textContent = isHidden ? 'Подробнее о процедуре ↓' : 'Свернуть ↑';
+                });
+            }
         }
     }
+
 
     render();
 }
