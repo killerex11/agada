@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <img id="modal-before" src="" alt="До" class="rounded-2xl border border-powder/20">
                     <img id="modal-after" src="" alt="После" class="rounded-2xl border border-powder/20">
                 </div>
+                <a id="modal-book-btn" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">Записаться на эту процедуру</a>
             </div>
         </div>
     `;
@@ -26,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeModal = () => {
         modal.classList.add('hidden');
+        modal.classList.remove('flex');
         document.body.style.overflow = '';
     };
 
@@ -43,10 +45,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.openServiceModal = (title, duration, price) => {
         titleEl.textContent = title;
-        descEl.textContent = "Здесь будет подробное описание процедуры.";
+        descEl.textContent = (window.PROTOCOLS && window.PROTOCOLS[title]) || "Индивидуальный уход по протоколу.";
         metaEl.textContent = `Длительность: ${duration} | Стоимость: ${price}`;
         
+        let beforeImgSrc, afterImgSrc;
+        const lowerTitle = title.toLowerCase();
+        
+        if (lowerTitle.includes('чистка')) {
+            beforeImgSrc = 'assets/images/3.jpg';
+            afterImgSrc = 'assets/images/4.jpg';
+        } else if (lowerTitle.includes('пилинг')) {
+            beforeImgSrc = 'assets/images/8.jpg';
+            afterImgSrc = 'assets/images/9.jpg';
+        } else {
+            beforeImgSrc = 'assets/images/7.jpg';
+            afterImgSrc = 'assets/images/2.jpg';
+        }
+
+        beforeImg.src = beforeImgSrc;
+        beforeImg.className = "rounded-2xl border border-powder/20 w-full h-44 object-cover";
+        afterImg.src = afterImgSrc;
+        afterImg.className = "rounded-2xl border border-powder/20 w-full h-44 object-cover";
+        
+        const bookBtn = document.getElementById('modal-book-btn');
+        bookBtn.href = `https://t.me?text=${encodeURIComponent('Здравствуйте! Хочу записаться на процедуру: ' + title)}`;
+        
         modal.classList.remove('hidden');
+        modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
     };
 });

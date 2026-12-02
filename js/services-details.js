@@ -34,19 +34,20 @@ function enhanceServiceCards() {
             
             const title = card.querySelector('h3');
             const protocolName = title ? title.textContent.trim() : '';
-            details.textContent = PROTOCOLS[protocolName] || 'Включает диагностику кожи, деликатное очищение, активный уход по протоколу и рекомендации по домашнему уходу.';
+            const priceRow = card.querySelector('div.flex');
+            const durationValue = priceRow ? card.querySelector('span.text-powder').textContent.trim() : '';
+            const priceValue = priceRow ? card.querySelector('span.font-bold').textContent.trim() : '';
 
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'mt-2 mb-3 self-start text-xs font-semibold text-powder hover:underline cursor-pointer';
-            btn.textContent = 'Подробнее ↓';
+            btn.textContent = 'Подробнее';
 
             btn.addEventListener('click', () => {
-                const isHidden = details.classList.toggle('hidden');
-                btn.textContent = isHidden ? 'Подробнее ↓' : 'Свернуть ↑';
+                window.openServiceModal(protocolName, durationValue, priceValue);
             });
 
-            desc.after(details, btn);
+            desc.after(btn);
         }
     });
 }
