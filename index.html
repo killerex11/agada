@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Студия красоты | Экспертный уход за лицом</title>
+    <title>Алина Лебедева — косметолог-эстетист</title>
     <meta name="description" content="Профессиональные услуги косметологии. Запишитесь на консультацию!">
     
     <!-- Google Fonts -->
@@ -13,7 +13,8 @@
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+    <script src="js/quiz.js"></script>
+
     <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
@@ -43,7 +44,8 @@
         <div class="container mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
             <!-- Logo -->
             <div class="text-2xl font-heading font-bold tracking-tight text-graphite">
-                A.L. STUDIO
+                Алина Лебедева
+                <div class="text-[10px] uppercase tracking-widest text-powder font-medium">косметолог-эстетист</div>
             </div>
 
             <!-- Desktop Navigation -->
@@ -86,10 +88,10 @@
                         Ваша природная красота
                     </div>
                     <h1 class="text-5xl md:text-7xl font-heading font-bold leading-tight">
-                        Искусство бережного <br><span class="text-powder">восстановления</span> кожи
+                        Бережная эстетическая <br><span class="text-powder">косметология</span> с индивидуальным подходом
                     </h1>
                     <p class="text-lg md:text-xl text-graphite/80 max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
-                        Индивидуальный подход к каждому лицу. Мы не просто исправляем несовершенства, мы раскрываем вашу уникальную эстетику через современные методики и глубокую экспертизу.
+                        Мой подход — это синергия современных технологий и деликатной эстетики. Я помогаю раскрыть вашу уникальную красоту, создавая индивидуальные программы ухода, которые подчеркивают ваши достоинства и мягко корректируют то, что вы хотите изменить.
                     </p>
                     
                     <!-- Quick Facts -->
@@ -143,13 +145,22 @@
                         />
                     </div>
                     <div class="space-y-6 order-1 lg:order-2">
-                        <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite">О специалисте</h2>
+                        <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite">Обо мне</h2>
                         <div class="w-12 h-1 bg-powder"></div>
-                        <p class="text-lg text-graphite/80 leading-relaxed">
-                            Здравствуйте! Меня зовут Анна, и я профессиональный косметолог с 10-летним опытом работы в области восстановления и омоложения кожи. Моя философия — это синергия современных высокотехнологичных процедур и деликатного, естественного подхода.
-                        </p>
-                        <p class="text-lg text-graphite/80 leading-relaxed">
-                            Я верю, что красота заключается в здоровье кожи. Моя задача — не просто выполнить процедуру, а подобрать индивидуальную программу ухода, которая подчеркнет ваши достоинства и мягко скорректирует те моменты, которые вы хотели бы изменить.
+                        <div class="space-y-4">
+                            <p class="text-lg text-graphite/80 leading-relaxed">
+                                Здравствуйте! Я — Алина, косметолог-эстетист, и мой путь в мир красоты и здоровья кожи начался с искреннего желания помогать людям чувствовать себя увереннее. Для меня косметология — это не просто набор процедур, а глубокое исследование уникальности каждого лица. 
+                            </p>
+                            <p class="text-lg text-graphite/80 leading-relaxed">
+                                Мой подход базируется на принципе «бережного совершенства». Я не стремлюсь к радикальным изменениям, которые лишают лицо его индивидуальности. Вместо этого я фокусируюсь на восстановлении естественного сияния, работе с качеством кожи и создании здорового фундамента, на котором красота раскрывается сама собой. 
+                            </p>
+                            <p class="text-lg text-graphite/80 leading-relaxed">
+                                Каждый мой клиент — это отдельная история. Я ценю доверие, которое вы мне оказываете, и отношусь к нему с максимальной ответственностью. В своей практике я сочетаю доказательную медицину, индивидуальные протоколы и эстетику, чтобы результат был не только видимым, но и ощутимым.
+                            </p>
+                            <p class="text-lg text-graphite/80 leading-relaxed">
+                                Я верю, что инвестиция в свое состояние — это самый важный шаг к внутренней гармонии. Моя цель — стать вашим проводником в этом путешествии, помогая раскрыть вашу природную красоту через профессиональный уход.
+                            </p>
+                        </div>
                         </p>
                         <ul class="space-y-3 text-graphite/90">
                             <li class="flex items-center gap-2">
@@ -167,6 +178,34 @@
             </div>
         </section>
 
+        <!-- Quiz Consultant Section -->
+        <section id="quiz-consultant" class="py-16 bg-milk">
+            <div class="container mx-auto px-4 sm:px-8">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-beige-card p-8 md:p-12 rounded-[40px] border border-powder/30 shadow-xl">
+                        <div class="text-center mb-10">
+                            <h3 class="text-3xl md:text-4xl font-heading font-bold text-graphite">Подберите процедуру идеально для вас</h3>
+                            <p class="mt-4 text-graphite/70">Ответьте на 4 коротких вопроса, и я подберу процедуру под особенности вашей кожи.</p>
+                        </div>
+                        
+                        <div id="quiz-container" class="mt-6">
+                            <!-- Quiz steps will be injected here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+                </div>
+            </div>
+        </section>
+                        <div id="quiz-result" class="hidden text-center space-y-6 pt-8 border-t border-powder/20">
+                            <!-- Results will be injected here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Services Section -->
         <section id="services" class="py-24">
             <div class="container mx-auto px-4 sm:px-8">
@@ -174,8 +213,8 @@
                     <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite">Услуги и цены</h2>
                     <div class="w-12 h-1 bg-powder mx-auto mt-4"></div>
                     <p class="mt-4 text-graphite/70 max-w-2xl mx-auto">
-                        Выберите категорию услуг ниже, чтобы ознакомиться с нашим прайсом. 
-                        Мы предлагаем комплексные решения для красоты и здоровья вашей кожи.
+                        Выберите категорию услуг ниже, чтобы ознакомиться с моим прайсом. 
+                        Я предлагаю комплексные решения для красоты и здоровья вашей кожи, подобранные индивидуально под ваши задачи.
                     </p>
                 </div>
 
@@ -201,8 +240,8 @@
             
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <!-- Карточка 1 -->
-                    <div class="bg-white p-4 rounded-3xl shadow-lg group">
-                        <div class="grid grid-cols-2 gap-2 mb-4">
+                    <div class="bg-white p-6 rounded-3xl shadow-lg group">
+                        <div class="grid grid-cols-2 gap-2 mb-6">
                             <div class="relative">
                                 <img src="assets/images/3.jpg" alt="До" class="w-full h-48 object-cover rounded-2xl"/>
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">До</span>
@@ -212,13 +251,19 @@
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">После</span>
                             </div>
                         </div>
-                        <h3 class="font-heading text-xl mb-2">Комбинированная чистка + уход</h3>
-                        <p class="text-sm text-powder">Глубокое очищение пор и ровный тон кожи за 1 сеанс.</p>
+                        <div class="space-y-2">
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p>
+                            <p class="text-sm text-graphite">Регулярное появление черных точек и тусклость лица.</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p>
+                            <p class="text-sm text-graphite">Комбинированная чистка + интенсивный уход.</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p>
+                            <p class="text-sm text-graphite">Глубокое очищение пор, ровный тон кожи и сияние.</p>
+                        </div>
                     </div>
                     
                     <!-- Карточка 2 -->
-                    <div class="bg-white p-4 rounded-3xl shadow-lg group">
-                        <div class="grid grid-cols-2 gap-2 mb-4">
+                    <div class="bg-white p-6 rounded-3xl shadow-lg group">
+                        <div class="grid grid-cols-2 gap-2 mb-6">
                             <div class="relative">
                                 <img src="assets/images/8.jpg" alt="До" class="w-full h-48 object-cover rounded-2xl"/>
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">До</span>
@@ -228,13 +273,19 @@
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">После</span>
                             </div>
                         </div>
-                        <h3 class="font-heading text-xl mb-2">Курс миндального пилинга (4 процедуры)</h3>
-                        <p class="text-sm text-powder">Осветление следов постакне и гладкий рельеф кожи.</p>
+                        <div class="space-y-2">
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p>
+                            <p class="text-sm text-graphite">Пост-акне и неровный микрорельеф кожи.</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p>
+                            <p class="text-sm text-graphite">Курс миндального пилинга (4 процедуры).</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p>
+                            <p class="text-sm text-graphite">Однородная текстура кожи, осветление следов акне.</p>
+                        </div>
                     </div>
                     
                     <!-- Карточка 3 -->
-                    <div class="bg-white p-4 rounded-3xl shadow-lg group">
-                        <div class="grid grid-cols-2 gap-2 mb-4">
+                    <div class="bg-white p-6 rounded-3xl shadow-lg group">
+                        <div class="grid grid-cols-2 gap-2 mb-6">
                             <div class="relative">
                                 <img src="assets/images/7.jpg" alt="До" class="w-full h-48 object-cover rounded-2xl"/>
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">До</span>
@@ -244,8 +295,14 @@
                                 <span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">После</span>
                             </div>
                         </div>
-                        <h3 class="font-heading text-xl mb-2">Скульптурный массаж (курс 6 сеансов)</h3>
-                        <p class="text-sm text-powder">Снятие отечности, тонус и четкий овал лица без инъекций.</p>
+                        <div class="space-y-2">
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p>
+                            <p class="text-sm text-graphite">Потеря четких контуров лица и отечность.</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p>
+                            <p class="text-sm text-graphite">Скульптурный массаж (курс 6 сеансов).</p>
+                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p>
+                            <p class="text-sm text-graphite">Снятие отечности, тонус кожи и подчеркнутый овал лица.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -255,8 +312,8 @@
         <section id="reviews" class="py-24 overflow-hidden">
             <div class="container mx-auto px-4 sm:px-8">
                 <div class="text-center mb-12">
-                    <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite">Истории преображения наших гостей</h2>
-                    <p class="mt-4 text-graphite/70">Реальные результаты и искренняя обратная связь</p>
+                    <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite">Истории преображения моих клиентов</h2>
+                    <p class="mt-4 text-graphite/70">Реальные результаты и искренняя обратная связь от тех, кто доверил мне свою кожу</p>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
@@ -283,10 +340,10 @@
                     <!-- Card 3 -->
                     <div class="bg-beige-card p-6 rounded-3xl border border-powder/20 shadow-sm">
                         <div class="mb-4 text-powder">★★★★★</div>
-                        <p class="text-graphite/80 mb-4 italic">"Очень довольна чисткой. Кожа стала чистой, поры сузились, а тон стал ровным. Анна подробно рассказала про домашний уход, что очень ценно."</p>
+                        <p class="text-graphite/80 mb-4 italic">"Результаты просто потрясающие! После курса пилинга кожа буквально сияет, а постакне стали почти незаметными. Очень деликатный подход и профессионализм."</p>
                         <div class="border-t border-powder/20 pt-4">
-                            <p class="font-bold text-graphite">Мария С.</p>
-                            <p class="text-xs text-powder">Комплексная чистка лица</p>
+                            <p class="font-bold text-graphite">Екатерина М.</p>
+                            <p class="text-xs text-powder">Курс миндального пилингга</p>
                         </div>
                     </div>
                 </div>
@@ -298,7 +355,7 @@
             <div class="container mx-auto px-4 sm:px-8">
                 <div class="max-w-3xl mx-auto text-center">
                     <h2 class="text-4xl md:text-5xl font-heading font-bold mb-8">Записаться на консультацию</h2>
-                    <p class="mb-12 text-milk/80 text-lg">Оставьте ваш номер телефона, и мы свяжемся с вами в ближайшее время, чтобы подобрать удобное время для визита.</p>
+                    <p class="mb-12 text-milk/80 text-lg">Оставьте ваш номер телефона, и я свяжусь с вами в ближайшее время, чтобы подобрать удобное время для визита.</p>
                     
                     <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
                         <a href="https://t.me" class="bg-powder text-white px-8 py-4 rounded-full font-medium hover:bg-opacity-90 transition-all">Записаться в Telegram</a>
@@ -311,7 +368,7 @@
         </section>
     </main>
     <footer class="py-8 border-t border-powder/20 text-center text-graphite/60 text-sm">
-        <p>© 2026 A.L. STUDIO. Все права защищены.</p>
+        <p>© 2026 Алина Лебедева. Все права защищены.</p>
     </footer>
 
     <script src="js/main.js"></script>

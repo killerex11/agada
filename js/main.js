@@ -139,7 +139,12 @@ function renderServices() {
             renderCategory(e.target.dataset.category);
         });
     });
+
+    if (services.length > 0) {
+        initQuiz();
+    }
 }
+
 
 function renderCategory(category) {
     const gridContainer = document.getElementById('services-grid');
@@ -160,6 +165,111 @@ function renderCategory(category) {
         </div>
     `).join('');
 }
+
+function initQuiz() {
+    const container = document.getElementById('quiz-container');
+    const resultContainer = document.getElementById('quiz-result');
+    
+    let currentStep = 1;
+    const userData = {
+        skinType: '',
+        concern: '',
+        result: null
+    };
+
+    const steps = [
+        {
+            title: 'Шаг 1: Какой у вас тип кожи?',
+            question: 'Выберите подходящий вариант:',
+            options: [
+                { label: 'Сухая (обволакивающая, часто стянута)', value: 'dry' },
+                { label: 'Жирная (бликует, склонна к Enlargement)', value: 'oily' },
+                { label: 'Комбинированная (жирная Т-зона, сухая вокруг)', value: 'combined' },
+                { label: 'Нормальная (здоровая, ровная)', value: 'normal' }
+            ]
+        },
+        {
+            title: 'Шаг 2: Какую основную задачу вы хотите решить?',
+            question: 'Выберите Вашу приоритетную цель:',
+            options: [
+                { label: 'Очищение и глубокое обновление', value: 'cleansing' },
+                { label: 'Лифтинг и коррекция контуров', value: 'lifting' },
+                { label: 'Увлажнение и сияние', value: 'hydration' },
+                { label: 'Работа с постакне и текстурой', value: 'texture' }
+            ]
+        }
+    ];
+
+    function renderStep() {
+        if (currentStep > 2) {
+            calculateResult();
+            return;
+        }
+
+        const step = steps[currentStep - 1];
+        container.innerHTML = `
+            <div class="space-y-4 animate-fade-in">
+                <h4 class="text-2xl font-heading font-bold text-graphite">${step.title}</h4>
+                <p class="text-graphite/70">${step.question}</p>
+                <div class="grid grid-cols-1 gap-3">
+                    ${step.options.map(opt => `
+                        <button class="option-btn p-4 rounded-2xl border border-powder/30 hover:border-powder hover:bg-powder/5 transition-all text-left text-graphite font-medium shadow-sm" 
+                                data-value="${opt.value}">
+                            ${opt.label}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        container.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                userData[currentStep === 1 ? 'skinType' : 'concern'] = btn.dataset.value;
+                currentStep++;
+                renderStep();
+            });
+        });
+    }
+
+    function calculateResult() {
+        let resultId = '';
+        
+        // Simple logic mapping for the 4 target IDs
+        if (userData.concern === 'cleansing') {
+            resultId = 's3'; // Комбинированная чистка
+        } else if (userData.concern === 'lifting') {
+            resultId = 's7'; // Скульптурно-буккальный массаж
+        } else if (userData.concern === 'hydration') {
+            resultId = 's10'; // Уходза лицом (базовый)
+        } else {
+            resultId = 's4'; // Миндальный пилинг
+        }
+
+        const matchedService = services.find(s => s.id === resultId);
+
+        if (matchedService) {
+            resultContainer.classList.remove('hidden');
+            resultContainer.innerHTML = `
+                <h4 class="text-2xl font-heading font-bold text-graphite">Ваш идеальный выбор:</h4>
+                <p class="text-xl text-powder font-bold">${matchedService.title}</p>
+                <p class="text-graphite/70 max-w-md mx-auto">${matchedService.description}</p>
+                <p class="text-lg font-medium">Продолжительность: ${matchedService.duration} | Цена: ${matchedService.price}</p>
+                <a href="https://t.me/+XXXXXXXXXX?text=${encodeURIComponent('Здравствуйте! Хочу записаться на процедуру: ' + matchedService.title)}" 
+                   class="inline-block mt-4 px-8 py-3 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
+                   Записаться сейчас
+                </a>
+            `;
+            // Smooth scroll to result
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            resultContainer.classList.remove('hidden');
+            resultContainer.innerHTML = `<p class="text-graphite">Мы подобрали для вас лучший базовый уход: <a href="#" class="text-powder underline">${services[0].title}</a></p>`;
+        }
+    }
+
+    renderStep();
+}
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
