@@ -39,6 +39,34 @@ function initAnimations() {
         new MutationObserver(animateCards).observe(servicesGrid, { childList: true });
         animateCards();
     }
+
+    // Подсветка активного пункта меню при скролле
+    const navSections = document.querySelectorAll('#about, #services, #portfolio, #reviews, #contacts');
+    const navLinks = document.querySelectorAll('header nav a[href^="#"]:not(.bg-powder), #mobile-menu a[href^="#"]:not(.bg-powder)');
+
+    const updateActiveNav = () => {
+        let currentId = '';
+        const scrollPos = window.scrollY + 140;
+
+        navSections.forEach(sec => {
+            if (scrollPos >= sec.offsetTop && scrollPos < sec.offsetTop + sec.offsetHeight) {
+                currentId = sec.id;
+            }
+        });
+
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
+            currentId = 'contacts';
+        }
+
+        navLinks.forEach(link => {
+            const isActive = link.getAttribute('href') === `#${currentId}`;
+            link.classList.toggle('text-powder', isActive);
+            link.classList.toggle('font-bold', isActive);
+        });
+    };
+
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
