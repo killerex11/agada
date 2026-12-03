@@ -96,3 +96,43 @@ html {
     width: 1.5rem;
     transform: translateY(-8px) rotate(-50deg);
 }
+
+/* Горизонтальный слайдер с заделом на расширение */
+.carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel-slide {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+}
+
+/* Мягкий скелетон-прелоадер для картинок */
+@keyframes skeletonShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.img-skeleton {
+    background: linear-gradient(90deg, #F2EDE6 25%, #FAF8F5 50%, #F2EDE6 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.6s infinite linear;
+}
+
+img.img-fade {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+img.img-fade.img-loaded {
+    opacity: 1;
+}

@@ -41,15 +41,26 @@
     <script src="js/portfolio-slider.js"></script>
 </head>
 <body class="bg-milk text-graphite antialiased">
+    <!-- Page Preloader -->
+    <div id="page-preloader" style="position:fixed;inset:0;z-index:9999;background:#EAE2D6;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease,visibility .45s ease;">
+        <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.75rem;font-weight:700;color:#3A322C;letter-spacing:-0.01em;">Екатерина Поташенкова</div>
+        <div style="font-family:'Manrope',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:0.2em;color:#A8866B;margin-top:4px;">косметолог-эстетист</div>
+        <div style="width:120px;height:2px;background:rgba(168,134,107,0.22);border-radius:999px;overflow:hidden;margin-top:20px;">
+            <div id="preloader-bar" style="width:45%;height:100%;background:#A8866B;border-radius:999px;animation:preloaderSlide 1.2s infinite ease-in-out;"></div>
+        </div>
+        <style>@keyframes preloaderSlide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}</style>
+    </div>
+
+    <!-- Header -->
 
     <!-- Header -->
     <header class="fixed w-full top-0 z-50 bg-milk/80 backdrop-blur-md border-b border-powder/20">
         <div class="container mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
             <!-- Logo -->
-            <div class="text-xl sm:text-2xl font-heading font-bold tracking-tight text-graphite shrink-0">
+            <a href="#" class="block text-xl sm:text-2xl font-heading font-bold tracking-tight text-graphite shrink-0 hover:opacity-80 transition-opacity">
                 Екатерина Поташенкова
                 <div class="text-[10px] uppercase tracking-widest text-powder font-medium">косметолог-эстетист</div>
-            </div>
+            </a>
 
             <!-- Desktop Navigation -->
             <nav class="hidden lg:flex space-x-6 xl:space-x-8 items-center">
@@ -373,6 +384,8 @@
         <p>© 2026 Алина Лебедева. Все права защищены.</p>
     </footer>
 
+    <script src="js/carousels.js"></script>
+    <script src="js/progressive-images.js"></script>
     <script src="js/main.js"></script>
     <script src="js/services-details.js"></script>
     <script src="js/service-modal.js"></script>
