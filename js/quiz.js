@@ -91,7 +91,7 @@ function startCustomQuiz() {
             const progress = ((currentStep + 1) / QUIZ_STEPS.length) * 100;
 
             container.innerHTML = `
-                <div class="space-y-5">
+                <div class="space-y-5 animate-step">
                     <div class="flex justify-between items-center text-sm text-graphite/60">
                         <span>Шаг ${currentStep + 1} из ${QUIZ_STEPS.length}</span>
                         ${currentStep > 0 ? '<button id="quiz-back" class="text-powder font-medium hover:underline cursor-pointer">← Назад</button>' : ''}
@@ -135,7 +135,7 @@ function startCustomQuiz() {
             const tgText = encodeURIComponent(`Здравствуйте! Прошла подбор на сайте (${summary}). Хочу записаться на: ${service.title}`);
 
             container.innerHTML = `
-                <div class="text-center space-y-4">
+                <div class="text-center space-y-4 animate-step">
                     <span class="inline-block px-4 py-1 rounded-full bg-powder/20 text-powder text-xs font-bold uppercase tracking-wider">Персональная рекомендация</span>
                     <h4 class="text-3xl font-heading font-bold text-graphite">${service.title}</h4>
                     <p class="text-graphite/80 max-w-lg mx-auto">${pick.reason}</p>

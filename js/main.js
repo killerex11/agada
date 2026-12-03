@@ -272,28 +272,31 @@ function initQuiz() {
 document.addEventListener('DOMContentLoaded', () => {
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    const navLinks = document.querySelectorAll('nav a');
+    const mobileLinks = document.querySelectorAll('#mobile-menu a');
+
+    const closeMobileMenu = () => {
+        if (mobileMenu) mobileMenu.classList.remove('menu-open');
+        if (mobileMenuBtn) mobileMenuBtn.classList.remove('is-active');
+    };
 
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('menu-open');
+            mobileMenuBtn.classList.toggle('is-active');
         });
     }
 
     // Close menu when a link is clicked
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (mobileMenu) {
-                mobileMenu.classList.add('hidden');
-            }
-        });
+    mobileLinks.forEach(link => {
+        link.addEventListener('click', closeMobileMenu);
     });
 
     window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
-            mobileMenu.classList.add('hidden');
+        if (e.key === 'Escape' && mobileMenu && mobileMenu.classList.contains('menu-open')) {
+            closeMobileMenu();
         }
     });
+
 
     loadServices();
 });

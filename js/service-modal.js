@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const modalHtml = `
-        <div id="service-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-graphite/60 p-4">
-            <div class="bg-milk max-w-2xl w-full rounded-3xl p-6 relative shadow-xl">
+        <div id="service-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-graphite/60 backdrop-blur-xs p-4">
+            <div class="bg-milk max-w-2xl w-full rounded-3xl p-6 relative shadow-xl animate-step">
                 <button id="modal-close-btn" class="absolute top-4 right-4 text-graphite font-bold text-2xl">&times;</button>
                 <h2 id="modal-title" class="text-2xl font-heading font-bold text-graphite mb-4"></h2>
                 <p id="modal-desc" class="text-graphite/80 mb-4 leading-relaxed"></p>
@@ -70,6 +70,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const bookBtn = document.getElementById('modal-book-btn');
         bookBtn.href = `https://t.me?text=${encodeURIComponent('Здравствуйте! Хочу записаться на процедуру: ' + title)}`;
         
+        const card = modal.firstElementChild;
+        if (card) {
+            card.classList.remove('animate-step');
+            void card.offsetWidth;
+            card.classList.add('animate-step');
+        }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.body.style.overflow = 'hidden';

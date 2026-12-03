@@ -62,15 +62,15 @@
             </nav>
 
             <!-- Mobile Menu Button -->
-            <button id="mobile-menu-btn" class="lg:hidden p-2 text-graphite">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-                </svg>
+            <button id="mobile-menu-btn" aria-label="Открыть меню" class="lg:hidden p-2 text-graphite flex flex-col justify-center items-end gap-1.5 w-10 h-10">
+                <span class="burger-line block w-6 h-0.5 bg-graphite rounded-full"></span>
+                <span class="burger-line block w-6 h-0.5 bg-graphite rounded-full"></span>
+                <span class="burger-line block w-4 h-0.5 bg-graphite rounded-full"></span>
             </button>
         </div>
 
         <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-milk border-b border-powder/20 px-4 py-6 flex flex-col space-y-4">
+        <div id="mobile-menu" class="lg:hidden bg-milk border-b border-powder/20 px-4 flex flex-col space-y-4">
             <a href="#about" class="block py-2 text-lg scroll-mt-24">О специалисте</a>
             <a href="#services" class="block py-2 text-lg scroll-mt-24">Услуги и цены</a>
             <a href="#portfolio" class="block py-2 text-lg scroll-mt-24">Работы До/После</a>
@@ -376,5 +376,6 @@
     <script src="js/main.js"></script>
     <script src="js/services-details.js"></script>
     <script src="js/service-modal.js"></script>
+    <script src="js/animations.js"></script>
 </body>
 </html>
