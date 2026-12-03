@@ -21,7 +21,8 @@ const FAQ_ITEMS = [
     }
 ];
 
-function initFaqSection() {
+window.renderFaq = function(items) {
+    document.getElementById('faq')?.remove();
     const contactsSection = document.getElementById('contacts');
     if (!contactsSection) return;
 
@@ -37,7 +38,7 @@ function initFaqSection() {
                 <p class="text-graphite/70 mt-3 max-w-xl mx-auto">Ответила на самые популярные вопросы о подготовке, комфорте и восстановлении после процедур</p>
             </div>
             <div class="space-y-4" id="faq-list">
-                ${FAQ_ITEMS.map((item, idx) => `
+                ${items.map((item, idx) => `
                     <div class="faq-item bg-beige-card rounded-2xl border border-powder/20 overflow-hidden transition-all">
                         <button type="button" data-idx="${idx}" class="faq-toggle w-full px-6 py-5 text-left flex justify-between items-center gap-4 cursor-pointer hover:bg-powder/5 transition-colors">
                             <span class="font-heading text-xl md:text-2xl font-bold text-graphite">${item.question}</span>
@@ -70,6 +71,10 @@ function initFaqSection() {
             }
         });
     });
+};
+
+function initFaqSection() {
+    window.renderFaq(FAQ_ITEMS);
 }
 
 document.addEventListener('DOMContentLoaded', initFaqSection);

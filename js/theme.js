@@ -8,13 +8,13 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const headerInner = document.querySelector('header > div');
-    if (!headerInner) return;
+    if (!headerInner || document.getElementById('adm-theme-btn')) return;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'theme-toggle';
     btn.setAttribute('aria-label', 'Переключить тему');
-    btn.className = 'w-10 h-10 rounded-full border border-powder/40 text-graphite hover:bg-powder hover:text-white transition-all flex items-center justify-center text-base cursor-pointer shrink-0 ml-auto lg:ml-4 mr-2 lg:mr-0';
+    btn.className = 'w-10 h-10 rounded-full border border-powder/40 text-graphite hover:bg-powder hover:text-white transition-all flex items-center justify-center text-base cursor-pointer shrink-0 ml-auto xl:ml-4 mr-2 xl:mr-0';
 
     btn.innerHTML = '<span class="theme-orbit"><span class="theme-celestial theme-moon">☾</span><span class="theme-celestial theme-sun">☀</span></span>';
     
