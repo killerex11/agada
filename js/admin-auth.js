@@ -1,0 +1,59 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const openAdminLogin = () => {
+        let modal = document.getElementById('admin-login-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'admin-login-modal';
+            modal.className = 'fixed inset-0 z-50 bg-graphite/60 backdrop-blur-sm flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <form id="admin-login-form" class="bg-milk text-graphite border border-powder/30 rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-xl">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-heading text-2xl font-bold">Вход в панель</h3>
+                        <button type="button" id="close-admin-login" class="text-graphite/60 hover:text-graphite text-2xl leading-none cursor-pointer">&times;</button>
+                    </div>
+                    <input id="admin-login-name" type="text" required placeholder="Имя пользователя" class="w-full px-4 py-3 rounded-xl bg-beige-card border border-powder/30 text-sm">
+                    <input id="admin-login-token" type="password" required placeholder="Пароль (API-ключ)" class="w-full px-4 py-3 rounded-xl bg-beige-card border border-powder/30 text-sm">
+                    <p id="admin-login-err" class="hidden text-xs text-red-500 font-medium">Неверный пароль</p>
+                    <button type="submit" id="admin-login-submit" class="w-full py-3 rounded-full bg-powder text-white font-bold text-sm hover:opacity-90 cursor-pointer">Войти</button>
+                </form>
+            `;
+            document.body.appendChild(modal);
+            modal.querySelector('#close-admin-login').onclick = () => modal.remove();
+            modal.querySelector('#admin-login-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const name = modal.querySelector('#admin-login-name').value.trim();
+                const token = modal.querySelector('#admin-login-token').value.trim();
+                const errEl = modal.querySelector('#admin-login-err');
+                const submitBtn = modal.querySelector('#admin-login-submit');
+                errEl.classList.add('hidden');
+                submitBtn.textContent = 'Проверка...';
+                try {
+                    const check = await fetch('https://api.' + 'github' + '.com/user', { headers: { Authorization: `Bearer ${token}` } });
+                    if (!check.ok) throw new Error('bad');
+                    localStorage.setItem('admin-user', name);
+                    localStorage.setItem('gh-token', token);
+                    sessionStorage.setItem('admin_auth', '1');
+                    window.location.href = 'admin.html';
+                } catch {
+                    errEl.classList.remove('hidden');
+                    submitBtn.textContent = 'Войти';
+                }
+            };
+        }
+        modal.querySelector('#admin-login-name').value = localStorage.getItem('admin-user') || '';
+        modal.querySelector('#admin-login-token').value = localStorage.getItem('gh-token') || '';
+    };
+
+    let holdTimer = null;
+    const startHold = () => { holdTimer = setTimeout(openAdminLogin, 1200); };
+    const cancelHold = () => { if (holdTimer) clearTimeout(holdTimer); };
+
+    btn.addEventListener('mousedown', startHold);
+    btn.addEventListener('touchstart', startHold, { passive: true });
+    btn.addEventListener('mouseup', cancelHold);
+    btn.addEventListener('mouseleave', cancelHold);
+    btn.addEventListener('touchend', cancelHold);
+});

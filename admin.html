@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления — Екатерина Поташенкова</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'milk': '#FAF8F5',
+                        'graphite': '#1F1F1F',
+                        'powder': '#C8A98E',
+                        'beige-card': '#F2EDE6',
+                    },
+                    fontFamily: {
+                        heading: ['Cormorant Garamond', 'serif'],
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="css/custom.css">
+    <script src="js/theme.js"></script>
+</head>
+<body class="bg-milk text-graphite antialiased min-h-screen">
+    <header class="sticky top-0 z-40 bg-milk/90 backdrop-blur-md border-b border-powder/20">
+        <div class="container mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+            <div>
+                <span class="text-xl sm:text-2xl font-heading font-bold">Админ-панель</span>
+                <div class="text-xs text-powder font-semibold">Управление контентом сайта</div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="px-4 py-2 rounded-full border border-powder/40 text-sm font-medium hover:border-powder transition-all">← На сайт</a>
+                <button id="admin-save-btn" type="button" class="px-5 py-2.5 rounded-full bg-powder text-white text-sm font-bold hover:opacity-90 transition-all cursor-pointer">Сохранить на сайт</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-8 py-8 max-w-5xl">
+        <div id="admin-status" class="hidden mb-6 p-4 rounded-2xl border border-powder/30 bg-beige-card text-sm font-medium"></div>
+
+        <details class="mb-8 bg-beige-card rounded-3xl p-5 border border-powder/20">
+            <summary class="font-heading text-xl font-bold cursor-pointer">Настройки публикации (GitHub API / Сервер)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                <input id="gh-owner" type="text" placeholder="GitHub логин (owner)" class="px-4 py-2.5 rounded-xl bg-milk border border-powder/30 text-sm">
+                <input id="gh-repo" type="text" placeholder="Название репозитория" class="px-4 py-2.5 rounded-xl bg-milk border border-powder/30 text-sm">
+                <input id="gh-token" type="password" placeholder="GitHub Token (ghp_...)" class="px-4 py-2.5 rounded-xl bg-milk border border-powder/30 text-sm">
+            </div>
+            <p class="text-xs text-graphite/70 mt-2">Данные сохраняются только в браузере (localStorage). При переезде на свой сервер заменим адаптер в js/admin.js.</p>
+        </details>
+
+        <div id="admin-tabs" class="flex flex-wrap gap-2 mb-6">
+            <button type="button" data-tab="services" class="tab-btn active">Услуги и цены</button>
+            <button type="button" data-tab="portfolio" class="tab-btn">Работы До/После</button>
+            <button type="button" data-tab="reviews" class="tab-btn">Отзывы</button>
+            <button type="button" data-tab="faq" class="tab-btn">Частые вопросы</button>
+            <button type="button" data-tab="contacts" class="tab-btn">Контакты</button>
+        </div>
+
+        <div id="admin-editor" class="space-y-4"></div>
+    </main>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

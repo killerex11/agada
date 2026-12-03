@@ -16,18 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.setAttribute('aria-label', 'Переключить тему');
     btn.className = 'w-10 h-10 rounded-full border border-powder/40 text-graphite hover:bg-powder hover:text-white transition-all flex items-center justify-center text-base cursor-pointer shrink-0 ml-auto lg:ml-4 mr-2 lg:mr-0';
 
-    const syncIcon = () => {
-        const isDark = document.documentElement.classList.contains('dark');
-        btn.textContent = isDark ? '☀' : '☾';
-    };
-
+    btn.innerHTML = '<span class="theme-orbit"><span class="theme-celestial theme-moon">☾</span><span class="theme-celestial theme-sun">☀</span></span>';
+    
     btn.addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        syncIcon();
     });
 
-    syncIcon();
     const burgerBtn = document.getElementById('mobile-menu-btn');
     if (burgerBtn) {
         headerInner.insertBefore(btn, burgerBtn);
