@@ -10,10 +10,33 @@
     window.location.replace('index.html');
     }
     </script>
-    
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        darkMode: 'class',
+        corePlugins: { preflight: false },
+        theme: {
+        extend: {
+            colors: {
+            milk: '#FAF8F5',
+            'beige-card': '#F2EDE6',
+            powder: '#C8A98E',
+            graphite: '#1F1F1F',
+            'dark-bg': '#161413',
+            'dark-card': '#221F1D'
+            },
+            fontFamily: {
+            heading: ['"Cormorant Garamond"', 'serif'],
+            body: ['Manrope', 'sans-serif']
+            }
+        }
+        }
+    }
+    </script>
+    <link rel="stylesheet" href="css/custom.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/admin.css">
     <script src="js/theme.js"></script>
 </head>

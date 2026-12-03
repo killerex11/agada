@@ -37,7 +37,7 @@ body {
     padding: 14px 20px;
 }
 
-.adm-header-inner, .adm-main { max-width: 960px; margin: 0 auto; }
+.adm-header-inner, .adm-main { max-width: 1220px; margin: 0 auto; }
 
 .adm-header-inner {
     display: flex;

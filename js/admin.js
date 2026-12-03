@@ -1,5 +1,7 @@
 let siteData = { contacts: {}, services: [], portfolio: [], reviews: [], faq: [] };
 let activeTab = 'services';
+let serviceCatFilter = 'Все';
+
 
 function showStatus(msg, isError = false) {
     const el = document.getElementById('admin-status');
@@ -105,88 +107,180 @@ function renderEditor() {
     }
 
     if (activeTab === 'services') {
-        box.innerHTML = siteData.services.map((s, idx) => `
-            <div class="adm-card">
-                <div class="adm-card-head">
-                    <span class="adm-sub">УСЛУГА #${idx + 1}</span>
-                    <button type="button" data-del-service="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
-                </div>
-                <div class="adm-grid-2">
-                    <div><label class="adm-label">Категория</label><input data-s="${idx}:category" value="${(s.category || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                    <div><label class="adm-label">Название процедуры</label><input data-s="${idx}:title" value="${(s.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                    <div><label class="adm-label">Длительность</label><input data-s="${idx}:duration" value="${(s.duration || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                    <div><label class="adm-label">Цена</label><input data-s="${idx}:price" value="${(s.price || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                </div>
-                <label class="adm-label">Краткое описание в карточке</label>
-                <textarea data-s="${idx}:description" class="adm-textarea">${s.description || ''}</textarea>
-                <label class="adm-label">Подробный протокол (в модальном окне)</label>
-                <textarea data-s="${idx}:protocol" class="adm-textarea">${s.protocol || ''}</textarea>
+        const openServiceForm = (idx) => {
+            const s = siteData.services[idx];
+            const html = `<div class="adm-grid-2">
+                <div><label class="adm-label">Категория</label><input data-f="category" value="${(s.category || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                <div><label class="adm-label">Название</label><input data-f="title" value="${(s.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                <div><label class="adm-label">Длительность</label><input data-f="duration" value="${(s.duration || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                <div><label class="adm-label">Цена</label><input data-f="price" value="${(s.price || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
             </div>
-        `).join('') + `<button type="button" id="add-service-btn" class="adm-btn">+ Добавить услугу</button>`;
+            <label class="adm-label">Краткое описание</label><textarea data-f="description" class="adm-textarea">${s.description || ''}</textarea>
+            <label class="adm-label">Подробный протокол</label><textarea data-f="protocol" class="adm-textarea">${s.protocol || ''}</textarea>`;
+            openEditModal(s.title || `Услуга #${idx + 1}`, html, (b) => b.querySelectorAll('[data-f]').forEach(el => el.oninput = () => s[el.dataset.f] = el.value));
+        };
 
-        box.querySelectorAll('[data-s]').forEach(el => {
-            el.addEventListener('input', () => {
-                const [i, key] = el.dataset.s.split(':');
-                siteData.services[Number(i)][key] = el.value;
-            });
-        });
-        box.querySelectorAll('[data-del-service]').forEach(btn => {
-            btn.addEventListener('click', () => { siteData.services.splice(Number(btn.dataset.delService), 1); renderEditor(); });
-        });
+        const cats = ['Все', ...new Set(siteData.services.map(s => s.category).filter(Boolean))];
+        if (!cats.includes(serviceCatFilter)) serviceCatFilter = 'Все';
+        const items = siteData.services.map((s, idx) => ({ s, idx })).filter(({ s }) => serviceCatFilter === 'Все' || s.category === serviceCatFilter);
+
+        box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center;">
+            ${cats.map(c => `<button type="button" data-scat="${c}" class="adm-btn" style="${c === serviceCatFilter ? 'background:var(--adm-accent);color:#161413;border-color:var(--adm-accent);font-weight:700;' : ''}">${c}</button>`).join('')}
+            <button type="button" id="add-service-btn" class="adm-btn adm-btn-primary" style="margin-left:auto;">+ Добавить услугу</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+            ${items.map(({ s, idx }) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
+                <span class="adm-sub" style="margin-bottom:6px;">${s.category || ''}</span>
+                <div class="font-heading" style="font-size:21px;font-weight:700;margin-bottom:8px;">${s.title || 'Без названия'}</div>
+                <p style="font-size:13px;color:var(--adm-muted);margin:0 0 14px;">${s.description || '—'}</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;margin-bottom:14px;"><span style="font-size:13px;color:var(--adm-accent);font-weight:600;">${s.duration || ''}</span><span style="font-weight:700;font-size:16px;">${s.price || ''}</span></div>
+                <div style="display:flex;gap:8px;"><button type="button" data-edit-srv="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-srv="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
+            </div>`).join('')}
+        </div>`;
+
+        box.querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { serviceCatFilter = b.dataset.scat; renderEditor(); });
+        box.querySelectorAll('[data-edit-srv]').forEach(b => b.onclick = () => openServiceForm(Number(b.dataset.editSrv)));
+        box.querySelectorAll('[data-del-srv]').forEach(b => b.onclick = () => { siteData.services.splice(Number(b.dataset.delSrv), 1); renderEditor(); });
         document.getElementById('add-service-btn')?.addEventListener('click', () => {
-            siteData.services.push({ id: 's' + Date.now(), category: 'Чистки лица', title: 'Новая процедура', description: '', duration: '60 мин', price: '5 000 ₽', protocol: '' });
+            const cat = serviceCatFilter === 'Все' ? 'Чистки лица' : serviceCatFilter;
+            siteData.services.push({ id: 's' + Date.now(), category: cat, title: 'Новая процедура', description: '', duration: '60 мин', price: '5 000 ₽', protocol: '' });
             renderEditor();
+            openServiceForm(siteData.services.length - 1);
+        });
+        return;
+    }
+
+    if (activeTab === 'portfolio') {
+        const list = siteData.portfolio || (siteData.portfolio = []);
+        const openPortfolioForm = (idx) => {
+            const item = list[idx];
+            const fields = [['beforeImg', 'Фото До', 'file'], ['afterImg', 'Фото После', 'file'], ['request', 'Запрос клиента'], ['procedure', 'Проведённая процедура'], ['result', 'Результат']];
+            const html = fields.map(([k, label, type]) => `
+                <div style="margin-bottom:10px;">
+                    <label class="adm-label">${label}</label>
+                    <input data-f="${k}" value="${(item[k] || '').replace(/"/g, '&quot;')}" class="adm-input">
+                    ${type === 'file' ? `<input type="file" accept="image/*" data-up="${k}" class="adm-input" style="margin-top:6px;">` : ''}
+                </div>
+            `).join('');
+            openEditModal(`Работа #${idx + 1}`, html, (body) => {
+                body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; }; });
+                body.querySelectorAll('[data-up]').forEach(inp => {
+                    inp.onchange = async () => {
+                        const file = inp.files?.[0];
+                        if (!file) return;
+                        showStatus('Сжимаем и загружаем фото...');
+                        try {
+                            const path = await uploadCompressedImage(file);
+                            item[inp.dataset.up] = path;
+                            const txt = body.querySelector(`[data-f="${inp.dataset.up}"]`);
+                            if (txt) txt.value = path;
+                            showStatus('Фото загружено! Нажмите «Сохранить на сайт».');
+                        } catch (err) { showStatus(err.message, true); }
+                    };
+                });
+            });
+        };
+
+        box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+            ${list.map((item, idx) => `
+                <div class="adm-card" style="margin:0;display:flex;flex-direction:column;border-radius:24px;padding:22px;">
+                    <div class="ba-slider relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden select-none cursor-ew-resize group shadow-inner bg-beige-card mb-4">
+                        <img src="${item.afterImg || ''}" alt="После процедуры" class="absolute inset-0 w-full h-full object-cover pointer-events-none" draggable="false">
+                        <span class="absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-powder/90 text-white text-xs font-bold tracking-wide pointer-events-none">После</span>
+
+                        <div class="ba-before-layer absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 50% 0 0);">
+                            <img src="${item.beforeImg || ''}" alt="До процедуры" class="absolute inset-0 w-full h-full object-cover pointer-events-none" draggable="false">
+                            <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-graphite/80 text-white text-xs font-bold tracking-wide pointer-events-none">До</span>
+                        </div>
+
+                        <div class="ba-handle absolute top-0 bottom-0 z-20 w-0.5 bg-white shadow-md pointer-events-none" style="left: 50%;">
+                            <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-graphite shadow-md border border-powder/40 flex items-center justify-center transition-transform group-hover:scale-110">
+                                <span class="text-xs font-bold tracking-tighter select-none">◀▶</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:13px;margin-bottom:14px;">
+                        <div class="adm-label">Запрос</div><div style="margin-bottom:8px;">${item.request || '—'}</div>
+                        <div class="adm-label">Процедура</div><div style="margin-bottom:8px;">${item.procedure || '—'}</div>
+                        <div class="adm-label">Результат</div><div>${item.result || '—'}</div>
+                    </div>
+                    <div style="margin-top:auto;display:flex;gap:8px;">
+                        <button type="button" data-edit-pf="${idx}" class="adm-btn" style="flex:1;">Редактировать</button>
+                        <button type="button" data-del-pf="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
+                    </div>
+                </div>
+            `).join('')}
+            <button type="button" id="add-pf-btn" class="adm-card" style="margin:0;min-height:420px;border-radius:24px;border:2px dashed var(--adm-border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--adm-accent);font-weight:700;font-size:15px;">
+                <span style="font-size:32px;line-height:1;">+</span>
+                <span>Добавить работу</span>
+            </button>
+        </div>`;
+    
+        box.querySelectorAll('[data-edit-pf]').forEach(b => { b.onclick = () => openPortfolioForm(Number(b.dataset.editPf)); });
+        box.querySelectorAll('[data-del-pf]').forEach(b => { b.onclick = () => { list.splice(Number(b.dataset.delPf), 1); renderEditor(); }; });
+        document.getElementById('add-pf-btn')?.addEventListener('click', () => {
+            list.push({ beforeImg: 'assets/images/3.jpg', afterImg: 'assets/images/4.jpg', request: '', procedure: '', result: '' });
+            renderEditor();
+            openPortfolioForm(list.length - 1);
+        });
+                box.querySelectorAll('.ba-slider').forEach(slider => {
+            const before = slider.querySelector('.ba-before-layer');
+            const line = slider.querySelector('.ba-handle');
+            let drag = false;
+            const move = (x) => {
+                const r = slider.getBoundingClientRect();
+                const p = Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100));
+                before.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
+                line.style.left = `${p}%`;
+            };
+            slider.onmousedown = (e) => { drag = true; move(e.clientX); };
+            window.addEventListener('mousemove', (e) => { if (drag) move(e.clientX); });
+            window.addEventListener('mouseup', () => { drag = false; });
+            slider.ontouchstart = (e) => { drag = true; move(e.touches[0].clientX); };
+            slider.ontouchmove = (e) => { if (drag) move(e.touches[0].clientX); };
+            window.addEventListener('touchend', () => { drag = false; });
         });
         return;
     }
 
     const configs = {
-        portfolio: { label: 'Работа', def: { beforeImg: 'assets/images/3.jpg', afterImg: 'assets/images/4.jpg', request: '', procedure: '', result: '' }, fields: [['beforeImg', 'Фото До (путь)', 'file'], ['afterImg', 'Фото После (путь)', 'file'], ['request', 'Запрос клиента'], ['procedure', 'Проведённая процедура'], ['result', 'Результат']] },
-        reviews: { label: 'Отзыв', def: { name: '', procedure: '', text: '' }, fields: [['name', 'Имя клиента'], ['procedure', 'Процедура'], ['text', 'Текст отзыва']] },
-        faq: { label: 'Вопрос', def: { question: '', answer: '' }, fields: [['question', 'Вопрос'], ['answer', 'Ответ']] }
+        reviews: { label: 'Отзыв', addText: 'Добавить отзыв', def: { name: '', procedure: '', text: '' }, fields: [['name', 'Имя клиента'], ['procedure', 'Процедура'], ['text', 'Текст отзыва']] },
+        faq: { label: 'Вопрос', addText: 'Добавить вопрос', def: { question: '', answer: '' }, fields: [['question', 'Вопрос'], ['answer', 'Ответ']] }
     };
+    const openItemForm = (list, cfg, idx) => {
+    const item = list[idx];
+    const html = cfg.fields.map(([k, label]) => `<div style="margin-bottom:12px;"><label class="adm-label">${label}</label>${k === 'text' || k === 'answer' ? `<textarea data-f="${k}" class="adm-textarea">${item[k] || ''}</textarea>` : `<input data-f="${k}" value="${(item[k] || '').replace(/"/g, '&quot;')}" class="adm-input">`}</div>`).join('');
+    openEditModal(`${cfg.label} #${idx + 1}`, html, (body) => { body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; }; }); });
+};
 
-    const cfg = configs[activeTab];
-    if (!cfg) return;
-    const list = siteData[activeTab] || (siteData[activeTab] = []);
-    box.innerHTML = list.map((item, idx) => `
-        <div class="adm-card">
-            <div class="adm-card-head">
-                <span class="adm-sub">${cfg.label.toUpperCase()} #${idx + 1}</span>
-                <button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
-            </div>
-            ${cfg.fields.map(([k, label, type]) => `
-                <div style="margin-bottom:10px;">
-                    <label class="adm-label">${label}</label>
-                    <input data-item="${idx}:${k}" value="${(item[k] || '').replace(/"/g, '&quot;')}" class="adm-input">
-                    ${type === 'file' ? `<input type="file" accept="image/*" data-upload="${idx}:${k}" class="adm-input" style="margin-top:6px;">` : ''}
-                </div>
-            `).join('')}
-        </div>
-    `).join('') + `<button type="button" id="add-item-btn" class="adm-btn">+ Добавить (${cfg.label.toLowerCase()})</button>`;
+const cfg = configs[activeTab];
+if (!cfg) return;
+const list = siteData[activeTab] || (siteData[activeTab] = []);
 
+const isFaq = activeTab === 'faq';
+box.innerHTML = `<div style="display:grid;grid-template-columns:${isFaq ? '1fr' : 'repeat(auto-fill,minmax(260px,1fr))'};gap:16px;">
+    ${list.map((item, idx) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
+        ${isFaq ? `<div class="font-heading" style="font-size:22px;font-weight:700;margin-bottom:8px;">${item.question || 'Без вопроса'}</div><div style="font-size:14px;color:var(--adm-muted);margin-bottom:16px;">${item.answer || '—'}</div>` : `<div style="color:var(--adm-accent);margin-bottom:10px;">★★★★★</div><p style="font-size:14px;font-style:italic;color:var(--adm-muted);margin:0 0 16px;">"${item.text || '—'}"</p><div style="border-top:1px solid var(--adm-border);padding-top:12px;margin-bottom:16px;margin-top:auto;"><div style="font-weight:700;font-size:14px;">${item.name || 'Имя'}</div><div style="font-size:12px;color:var(--adm-accent);">${item.procedure || 'Процедура'}</div></div>`}
+        <div style="margin-top:auto;display:flex;gap:8px;"><button type="button" data-edit-item="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
+    </div>`).join('')}
+    <button type="button" id="add-item-btn" class="adm-card" style="margin:0;min-height:${isFaq ? '96px' : '260px'};border-radius:24px;border:2px dashed var(--adm-border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--adm-accent);font-weight:700;"><span style="font-size:28px;">+</span><span>${cfg.addText}</span></button>
+</div>`;
 
-    box.querySelectorAll('[data-item]').forEach(el => {
-        el.addEventListener('input', () => { const [i, k] = el.dataset.item.split(':'); list[Number(i)][k] = el.value; });
+box.querySelectorAll('[data-edit-item]').forEach(el => {
+    el.addEventListener('click', () => openItemForm(list, cfg, Number(el.dataset.editItem)));
+});
+box.querySelectorAll('[data-del-item]').forEach(el => {
+    el.addEventListener('click', () => {
+        list.splice(Number(el.dataset.delItem), 1);
+        renderEditor();
     });
-    box.querySelectorAll('[data-del-item]').forEach(btn => {
-        btn.addEventListener('click', () => { list.splice(Number(btn.dataset.delItem), 1); renderEditor(); });
-    });
-    document.getElementById('add-item-btn')?.addEventListener('click', () => { list.push({ ...cfg.def }); renderEditor(); });
-    box.querySelectorAll('[data-upload]').forEach(inp => {
-        inp.addEventListener('change', async () => {
-            const file = inp.files?.[0];
-            if (!file) return;
-            const [i, k] = inp.dataset.upload.split(':');
-            showStatus('Сжимаем и загружаем фото...');
-            try {
-                const path = await uploadCompressedImage(file);
-                list[Number(i)][k] = path;
-                const textInp = box.querySelector(`[data-item="${i}:${k}"]`);
-                if (textInp) textInp.value = path;
-                showStatus('Фото загружено! Нажмите «Сохранить на сайт».');
-            } catch (err) { showStatus(err.message, true); }
-        });
+});
+
+    document.getElementById('add-item-btn')?.addEventListener('click', () => {
+        list.push({ ...configs[activeTab].def });
+        renderEditor();
+        openItemForm(list, cfg, list.length - 1);
     });
 
 }
@@ -262,3 +356,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     renderEditor();
 });
+
+function openEditModal(title, fieldsHtml, onBind) {
+    document.getElementById('adm-modal')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'adm-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(22,20,19,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+        <div class="adm-card" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;margin:0;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+            <div class="adm-card-head">
+                <h3 class="adm-title" style="font-size:22px;">${title}</h3>
+                <button type="button" id="adm-modal-close" class="adm-btn">✕</button>
+            </div>
+            <div id="adm-modal-body">${fieldsHtml}</div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                <button type="button" id="adm-modal-done" class="adm-btn adm-btn-primary">Готово</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    const close = () => { overlay.remove(); renderEditor(); };
+    overlay.querySelector('#adm-modal-close').onclick = close;
+    overlay.querySelector('#adm-modal-done').onclick = close;
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    if (onBind) onBind(overlay.querySelector('#adm-modal-body'));
+}
