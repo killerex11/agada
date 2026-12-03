@@ -32,22 +32,36 @@ async function applySiteData() {
             window.renderFaq(data.faq);
         }
 
+        if (data.quiz && Array.isArray(data.quiz.steps)) {
+            window.QUIZ_DATA = data.quiz;
+            if (typeof startCustomQuiz === 'function') startCustomQuiz();
+        }
+
         if (Array.isArray(data.portfolio) && data.portfolio.length) {
+
             const track = document.querySelector('#portfolio .carousel-track, #portfolio .grid');
             if (track) {
                 if (track.nextElementSibling?.querySelector('.carousel-dots')) track.nextElementSibling.remove();
                 track.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
                 track.innerHTML = data.portfolio.map(item => `
                     <div class="bg-white p-6 rounded-3xl shadow-lg group">
-                        <div class="grid grid-cols-2 gap-2 mb-6">
-                            <div class="relative"><img src="${item.beforeImg}" alt="До" class="w-full h-48 object-cover rounded-2xl"/><span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">До</span></div>
-                            <div class="relative"><img src="${item.afterImg}" alt="После" class="w-full h-48 object-cover rounded-2xl"/><span class="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] px-2 py-1 rounded">После</span></div>
+                    <div class="ba-slider relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden select-none cursor-ew-resize group shadow-inner bg-beige-card mb-6">
+                        <img src="${item.afterImg}" alt="После" class="absolute inset-0 w-full h-full object-cover pointer-events-none" draggable="false">
+                        <span class="absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-powder/90 text-white text-xs font-bold">После</span>
+                        <div class="ba-before-layer absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 50% 0 0);">
+                            <img src="${item.beforeImg}" alt="До" class="absolute inset-0 w-full h-full object-cover pointer-events-none" draggable="false">
+                            <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-graphite/80 text-white text-xs font-bold">До</span>
+                    </div>
+                        <div class="ba-handle absolute top-0 bottom-0 z-20 w-0.5 bg-white shadow-md pointer-events-none" style="left: 50%;">
+                            <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-graphite shadow-md border border-powder/40 flex items-center justify-center"><span class="text-xs font-bold select-none">◀▶</span></div>
                         </div>
-                        <div class="space-y-2">
-                            <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p><p class="text-sm text-graphite">${item.request}</p>
-                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p><p class="text-sm text-graphite">${item.procedure}</p>
-                            <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p><p class="text-sm text-graphite">${item.result}</p>
-                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p><p class="text-sm text-graphite">${item.request}</p>
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p><p class="text-sm text-graphite">${item.procedure}</p>
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p><p class="text-sm text-graphite">${item.result}</p>
+                    </div>
+                        
                     </div>`).join('');
                 if (typeof window.initPortfolioSliders === 'function') window.initPortfolioSliders();
                 if (typeof window.setupCarousel === 'function') window.setupCarousel('portfolio');

@@ -62,8 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
             errEl.classList.add('hidden');
             submitBtn.textContent = 'Проверка...';
             try {
-                const check = await fetch('https://api.' + 'github' + '.com/user', { headers: { Authorization: `Bearer ${token}` } });
-                if (!check.ok) throw new Error('bad');
+                const check = await fetch('https://api.' + 'github' + '.com/repos/killerex11/agada', { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+                const repoData = check.ok ? await check.json() : null;
+                if (!repoData || !repoData.permissions?.push) throw new Error('bad');
                 localStorage.setItem('admin-user', name);
                 localStorage.setItem('gh-token', token);
                 sessionStorage.setItem('admin_auth', '1');

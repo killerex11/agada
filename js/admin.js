@@ -1,3 +1,4 @@
+let isDirty = false;
 let siteData = { contacts: {}, services: [], portfolio: [], reviews: [], faq: [] };
 let activeTab = 'services';
 let serviceCatFilter = 'Все';
@@ -101,7 +102,10 @@ function renderEditor() {
             `).join('')}
         </div></div>`;
         box.querySelectorAll('[data-contact]').forEach(inp => {
-            inp.addEventListener('input', () => { siteData.contacts[inp.dataset.contact] = inp.value; });
+            inp.addEventListener('input', () => {
+                siteData.contacts[inp.dataset.contact] = inp.value;
+                isDirty = true;
+            });
         });
         return;
     }
@@ -117,7 +121,14 @@ function renderEditor() {
             </div>
             <label class="adm-label">Краткое описание</label><textarea data-f="description" class="adm-textarea">${s.description || ''}</textarea>
             <label class="adm-label">Подробный протокол</label><textarea data-f="protocol" class="adm-textarea">${s.protocol || ''}</textarea>`;
-            openEditModal(s.title || `Услуга #${idx + 1}`, html, (b) => b.querySelectorAll('[data-f]').forEach(el => el.oninput = () => s[el.dataset.f] = el.value));
+            openEditModal(s.title || `Услуга #${idx + 1}`, html, (b) => {
+                b.querySelectorAll('[data-f]').forEach(el => {
+                    el.oninput = () => {
+                        s[el.dataset.f] = el.value;
+                        isDirty = true;
+                    };
+                });
+            });
         };
 
         const cats = ['Все', ...new Set(siteData.services.map(s => s.category).filter(Boolean))];
@@ -140,10 +151,15 @@ function renderEditor() {
 
         box.querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { serviceCatFilter = b.dataset.scat; renderEditor(); });
         box.querySelectorAll('[data-edit-srv]').forEach(b => b.onclick = () => openServiceForm(Number(b.dataset.editSrv)));
-        box.querySelectorAll('[data-del-srv]').forEach(b => b.onclick = () => { siteData.services.splice(Number(b.dataset.delSrv), 1); renderEditor(); });
+        box.querySelectorAll('[data-del-srv]').forEach(b => b.onclick = () => {
+            siteData.services.splice(Number(b.dataset.delSrv), 1);
+            isDirty = true;
+            renderEditor();
+        });
         document.getElementById('add-service-btn')?.addEventListener('click', () => {
             const cat = serviceCatFilter === 'Все' ? 'Чистки лица' : serviceCatFilter;
             siteData.services.push({ id: 's' + Date.now(), category: cat, title: 'Новая процедура', description: '', duration: '60 мин', price: '5 000 ₽', protocol: '' });
+            isDirty = true;
             renderEditor();
             openServiceForm(siteData.services.length - 1);
         });
@@ -163,7 +179,7 @@ function renderEditor() {
                 </div>
             `).join('');
             openEditModal(`Работа #${idx + 1}`, html, (body) => {
-                body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; }; });
+                body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; isDirty = true; }; });
                 body.querySelectorAll('[data-up]').forEach(inp => {
                     inp.onchange = async () => {
                         const file = inp.files?.[0];
@@ -218,13 +234,14 @@ function renderEditor() {
         </div>`;
     
         box.querySelectorAll('[data-edit-pf]').forEach(b => { b.onclick = () => openPortfolioForm(Number(b.dataset.editPf)); });
-        box.querySelectorAll('[data-del-pf]').forEach(b => { b.onclick = () => { list.splice(Number(b.dataset.delPf), 1); renderEditor(); }; });
+        box.querySelectorAll('[data-del-pf]').forEach(b => { b.onclick = () => { list.splice(Number(b.dataset.delPf), 1); isDirty = true; renderEditor(); }; });
         document.getElementById('add-pf-btn')?.addEventListener('click', () => {
             list.push({ beforeImg: 'assets/images/3.jpg', afterImg: 'assets/images/4.jpg', request: '', procedure: '', result: '' });
+            isDirty = true;
             renderEditor();
             openPortfolioForm(list.length - 1);
         });
-                box.querySelectorAll('.ba-slider').forEach(slider => {
+        box.querySelectorAll('.ba-slider').forEach(slider => {
             const before = slider.querySelector('.ba-before-layer');
             const line = slider.querySelector('.ba-handle');
             let drag = false;
@@ -244,47 +261,49 @@ function renderEditor() {
         return;
     }
 
+    if (activeTab === 'quiz') {
+        const quiz = siteData.quiz || (siteData.quiz = { steps: [] });
+        const steps = quiz.steps || (quiz.steps = []);
+        const openStepForm = (idx) => {
+            const st = steps[idx];
+            const optsHtml = (st.options || []).map((o, oi) => `<div style="margin-bottom:8px;"><input data-opt="${oi}" value="${(o.label || '').replace(/"/g, '&quot;')}" class="adm-input"></div>`).join('');
+            openEditModal(`Шаг квиза #${idx + 1}`, `<div style="margin-bottom:12px;"><label class="adm-label">Вопрос</label><input data-qtitle value="${(st.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div><label class="adm-label">Варианты ответов</label>${optsHtml}`, (b) => {
+                b.querySelector('[data-qtitle]').oninput = (e) => { st.title = e.target.value; isDirty = true; };
+                b.querySelectorAll('[data-opt]').forEach(el => { el.oninput = () => { st.options[Number(el.dataset.opt)].label = el.value; isDirty = true; }; });
+            });
+        };
+        box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">${steps.map((st, idx) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;"><span class="adm-sub" style="margin-bottom:6px;">ШАГ ${idx + 1}</span><div class="font-heading" style="font-size:21px;font-weight:700;margin-bottom:10px;">${st.title}</div><ul style="font-size:13px;color:var(--adm-muted);padding-left:18px;margin:0 0 16px;">${(st.options || []).map(o => `<li style="margin-bottom:4px;">${o.label}</li>`).join('')}</ul><button type="button" data-edit-q="${idx}" class="adm-btn" style="margin-top:auto;">Редактировать</button></div>`).join('')}</div>`;
+        box.querySelectorAll('[data-edit-q]').forEach(b => { b.onclick = () => openStepForm(Number(b.dataset.editQ)); });
+        return;
+    }
+
     const configs = {
         reviews: { label: 'Отзыв', addText: 'Добавить отзыв', def: { name: '', procedure: '', text: '' }, fields: [['name', 'Имя клиента'], ['procedure', 'Процедура'], ['text', 'Текст отзыва']] },
         faq: { label: 'Вопрос', addText: 'Добавить вопрос', def: { question: '', answer: '' }, fields: [['question', 'Вопрос'], ['answer', 'Ответ']] }
     };
-    const openItemForm = (list, cfg, idx) => {
-    const item = list[idx];
-    const html = cfg.fields.map(([k, label]) => `<div style="margin-bottom:12px;"><label class="adm-label">${label}</label>${k === 'text' || k === 'answer' ? `<textarea data-f="${k}" class="adm-textarea">${item[k] || ''}</textarea>` : `<input data-f="${k}" value="${(item[k] || '').replace(/"/g, '&quot;')}" class="adm-input">`}</div>`).join('');
-    openEditModal(`${cfg.label} #${idx + 1}`, html, (body) => { body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; }; }); });
-};
+    const cfg = configs[activeTab];
+    if (!cfg) return;
+    const list = siteData[activeTab] || (siteData[activeTab] = []);
 
-const cfg = configs[activeTab];
-if (!cfg) return;
-const list = siteData[activeTab] || (siteData[activeTab] = []);
+    const openItemForm = (idx) => {
+        const item = list[idx];
+        const html = cfg.fields.map(([k, label]) => `<div style="margin-bottom:12px;"><label class="adm-label">${label}</label>${k === 'text' || k === 'answer' ? `<textarea data-f="${k}" class="adm-textarea">${item[k] || ''}</textarea>` : `<input data-f="${k}" value="${(item[k] || '').replace(/"/g, '&quot;')}" class="adm-input">`}</div>`).join('');
+        openEditModal(`${cfg.label} #${idx + 1}`, html, (body) => { body.querySelectorAll('[data-f]').forEach(el => { el.oninput = () => { item[el.dataset.f] = el.value; isDirty = true; }; }); });
+    };
 
-const isFaq = activeTab === 'faq';
-box.innerHTML = `<div style="display:grid;grid-template-columns:${isFaq ? '1fr' : 'repeat(auto-fill,minmax(260px,1fr))'};gap:16px;">
-    ${list.map((item, idx) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
-        ${isFaq ? `<div class="font-heading" style="font-size:22px;font-weight:700;margin-bottom:8px;">${item.question || 'Без вопроса'}</div><div style="font-size:14px;color:var(--adm-muted);margin-bottom:16px;">${item.answer || '—'}</div>` : `<div style="color:var(--adm-accent);margin-bottom:10px;">★★★★★</div><p style="font-size:14px;font-style:italic;color:var(--adm-muted);margin:0 0 16px;">"${item.text || '—'}"</p><div style="border-top:1px solid var(--adm-border);padding-top:12px;margin-bottom:16px;margin-top:auto;"><div style="font-weight:700;font-size:14px;">${item.name || 'Имя'}</div><div style="font-size:12px;color:var(--adm-accent);">${item.procedure || 'Процедура'}</div></div>`}
-        <div style="margin-top:auto;display:flex;gap:8px;"><button type="button" data-edit-item="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
-    </div>`).join('')}
-    <button type="button" id="add-item-btn" class="adm-card" style="margin:0;min-height:${isFaq ? '96px' : '260px'};border-radius:24px;border:2px dashed var(--adm-border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--adm-accent);font-weight:700;"><span style="font-size:28px;">+</span><span>${cfg.addText}</span></button>
-</div>`;
+    const isFaq = activeTab === 'faq';
+    box.innerHTML = `<div style="display:grid;grid-template-columns:${isFaq ? 'repeat(auto-fill,minmax(360px,1fr))' : 'repeat(auto-fill,minmax(260px,1fr))'};gap:16px;">
+        ${list.map((item, idx) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
+            ${isFaq ? `<div class="font-heading" style="font-size:22px;font-weight:700;margin-bottom:8px;">${item.question || 'Без вопроса'}</div><div style="font-size:14px;color:var(--adm-muted);margin-bottom:16px;">${item.answer || '—'}</div>` : `<div style="color:var(--adm-accent);margin-bottom:10px;">★★★★★</div><p style="font-size:14px;font-style:italic;color:var(--adm-muted);margin:0 0 16px;">"${item.text || '—'}"</p><div style="border-top:1px solid var(--adm-border);padding-top:12px;margin-bottom:16px;margin-top:auto;"><div style="font-weight:700;font-size:14px;">${item.name || 'Имя'}</div><div style="font-size:12px;color:var(--adm-accent);">${item.procedure || 'Процедура'}</div></div>`}
+            <div style="margin-top:auto;display:flex;gap:8px;"><button type="button" data-edit-item="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
+        </div>`).join('')}
+        <button type="button" id="add-item-btn" class="adm-card" style="margin:0;min-height:${isFaq ? '96px' : '260px'};border-radius:24px;border:2px dashed var(--adm-border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--adm-accent);font-weight:700;"><span style="font-size:28px;">+</span><span>${cfg.addText}</span></button>
+    </div>`;
 
-box.querySelectorAll('[data-edit-item]').forEach(el => {
-    el.addEventListener('click', () => openItemForm(list, cfg, Number(el.dataset.editItem)));
-});
-box.querySelectorAll('[data-del-item]').forEach(el => {
-    el.addEventListener('click', () => {
-        list.splice(Number(el.dataset.delItem), 1);
-        renderEditor();
-    });
-});
-
-    document.getElementById('add-item-btn')?.addEventListener('click', () => {
-        list.push({ ...configs[activeTab].def });
-        renderEditor();
-        openItemForm(list, cfg, list.length - 1);
-    });
-
+    box.querySelectorAll('[data-edit-item]').forEach(el => el.addEventListener('click', () => openItemForm(Number(el.dataset.editItem))));
+    box.querySelectorAll('[data-del-item]').forEach(el => el.addEventListener('click', () => { list.splice(Number(el.dataset.delItem), 1); isDirty = true; renderEditor(); }));
+    document.getElementById('add-item-btn')?.addEventListener('click', () => { list.push({ ...cfg.def }); isDirty = true; renderEditor(); openItemForm(list.length - 1); });
 }
-
 // Единый адаптер сохранения (сейчас GitHub API; при переезде на VPS заменить на fetch('/api/save'))
 async function saveSiteData(data) {
     const owner = localStorage.getItem('gh-owner') || 'killerex11';
@@ -309,6 +328,7 @@ async function saveSiteData(data) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('beforeunload', (e) => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
     initAuthFields();
     const rawName = localStorage.getItem('admin-user');
     if (rawName) {
@@ -348,6 +368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         showStatus('Публикуем изменения...');
         try {
             await saveSiteData(siteData);
+            isDirty = false;
             showStatus('Готово! Изменения сохранены в data/site-data.json и появятся на сайте через 20–30 сек.');
         } catch (err) {
             showStatus(err.message, true);

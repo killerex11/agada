@@ -51,6 +51,7 @@ const QUIZ_STEPS = [
 ];
 
 function startCustomQuiz() {
+    const activeSteps = (window.QUIZ_DATA?.steps?.length) ? window.QUIZ_DATA.steps : QUIZ_STEPS;
     const container = document.getElementById('quiz-container');
     const oldResult = document.getElementById('quiz-result');
     if (oldResult) oldResult.classList.add('hidden');
@@ -86,15 +87,16 @@ function startCustomQuiz() {
     }
 
     function render() {
-        if (currentStep < QUIZ_STEPS.length) {
-            const step = QUIZ_STEPS[currentStep];
-            const prevProgress = (currentStep / QUIZ_STEPS.length) * 100;
-            const progress = ((currentStep + 1) / QUIZ_STEPS.length) * 100;
+        if (currentStep < activeSteps.length) {
+            const step = activeSteps[currentStep];
+            const prevProgress = (currentStep / activeSteps.length) * 100;
+            const progress = ((currentStep + 1) / activeSteps.length) * 100;
+
 
             container.innerHTML = `
                 <div class="space-y-5 animate-step">
                     <div class="flex justify-between items-center text-sm text-graphite/60">
-                        <span>Шаг ${currentStep + 1} из ${QUIZ_STEPS.length}</span>
+                        <span>Шаг ${currentStep + 1} из ${activeSteps.length}</span>
                         ${currentStep > 0 ? '<button id="quiz-back" class="text-powder font-medium hover:underline cursor-pointer">← Назад</button>' : ''}
                     </div>
                     <div class="w-full bg-powder/20 h-1.5 rounded-full overflow-hidden">
@@ -143,9 +145,10 @@ function startCustomQuiz() {
             }
         } else {
             const pick = pickService();
-            const service = QUIZ_SERVICES[pick.id];
+            const service = (window.SITE_DATA?.services || []).find(s => s.id === pick.id) || QUIZ_SERVICES[pick.id];
             const summary = answers.map(a => a.label).join('; ');
             const tgText = encodeURIComponent(`Здравствуйте! Прошла подбор на сайте (${summary}). Хочу записаться на: ${service.title}`);
+
 
             container.innerHTML = `
                 <div class="text-center space-y-4 quiz-result-card">
@@ -158,7 +161,7 @@ function startCustomQuiz() {
                         <button type="button" id="quiz-details-btn" class="w-full sm:w-auto text-xs font-semibold text-powder hover:underline cursor-pointer">Подробнее о процедуре</button>
                     </div>
                     <div class="pt-4 flex flex-col md:flex-row flex-wrap justify-center gap-3">
-                        <a href="https://t.me{tgText}" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
+                        <a href="${(window.SITE_DATA?.contacts?.telegram || 'https://t.me').replace(/\/$/, '')}?text=${tgText}" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
                             Записаться в Telegram
                         </a>
                         <button id="quiz-edit-last" class="px-6 py-3.5 border border-powder/40 text-graphite rounded-full text-sm font-medium hover:border-powder cursor-pointer">
@@ -172,7 +175,7 @@ function startCustomQuiz() {
             `;
 
             document.getElementById('quiz-edit-last').addEventListener('click', () => {
-                currentStep = QUIZ_STEPS.length - 1;
+                currentStep = activeSteps.length - 1;
                 render();
             });
             document.getElementById('quiz-restart').addEventListener('click', () => {
