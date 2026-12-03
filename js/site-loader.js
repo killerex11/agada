@@ -1,3 +1,7 @@
+function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
 async function applySiteData() {
     try {
         const res = await fetch('data/site-data.json?v=' + Date.now());
@@ -51,10 +55,10 @@ async function applySiteData() {
                 const ul = about.querySelector('ul');
                 if (img && data.about.image) img.src = data.about.image;
                 if (pBox && Array.isArray(data.about.paragraphs)) {
-                    pBox.innerHTML = data.about.paragraphs.map(t => `<p class="text-lg text-graphite/80 leading-relaxed">${t}</p>`).join('');
+                    pBox.innerHTML = data.about.paragraphs.map(t => `<p class="text-lg text-graphite/80 leading-relaxed">${esc(t)}</p>`).join('');
                 }
                 if (ul && Array.isArray(data.about.bullets)) {
-                    ul.innerHTML = data.about.bullets.map(b => `<li class="flex items-center gap-2"><span class="text-powder">✓</span> ${b}</li>`).join('');
+                    ul.innerHTML = data.about.bullets.map(b => `<li class="flex items-center gap-2"><span class="text-powder">✓</span> ${esc(b)}</li>`).join('');
                 }
             }
         }
@@ -88,9 +92,9 @@ async function applySiteData() {
                         </div>
                     </div>
                     <div class="space-y-2">
-                        <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p><p class="text-sm text-graphite">${item.request}</p>
-                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p><p class="text-sm text-graphite">${item.procedure}</p>
-                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p><p class="text-sm text-graphite">${item.result}</p>
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold">Запрос</p><p class="text-sm text-graphite">${esc(item.request)}</p>
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Процедура</p><p class="text-sm text-graphite">${esc(item.procedure)}</p>
+                        <p class="text-xs uppercase tracking-widest text-powder font-bold mt-4">Результат</p><p class="text-sm text-graphite">${esc(item.result)}</p>
                     </div>
                         
                     </div>`).join('');
@@ -107,10 +111,10 @@ async function applySiteData() {
                 track.innerHTML = data.reviews.map(rev => `
                     <div class="bg-beige-card p-6 rounded-3xl border border-powder/20 shadow-sm flex flex-col">
                         <div class="mb-4 text-powder">★★★★★</div>
-                        <p class="text-graphite/80 mb-6 italic">"${rev.text}"</p>
+                        <p class="text-graphite/80 mb-6 italic">"${esc(rev.text)}"</p>
                         <div class="border-t border-powder/20 pt-4 mt-auto">
-                            <p class="font-bold text-graphite">${rev.name}</p>
-                            <p class="text-xs text-powder">${rev.procedure}</p>
+                            <p class="font-bold text-graphite">${esc(rev.name)}</p>
+                            <p class="text-xs text-powder">${esc(rev.procedure)}</p>
                         </div>
                     </div>`).join('');
                 if (typeof window.setupCarousel === 'function') window.setupCarousel('reviews');
