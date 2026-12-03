@@ -28,6 +28,37 @@ async function applySiteData() {
             }
         }
 
+        if (data.contacts?.name) {
+            const footerP = document.querySelector('footer p');
+            if (footerP) footerP.textContent = `© 2026 ${data.contacts.name}. Все права защищены.`;
+        }
+        if (data.hero) {
+            const sec = document.querySelector('main > section:first-child');
+            if (sec) {
+                const h1 = sec.querySelector('h1');
+                const sub = sec.querySelector('p');
+                const img = sec.querySelector('img');
+                if (h1 && data.hero.title) h1.textContent = data.hero.title;
+                if (sub && data.hero.subtitle) sub.textContent = data.hero.subtitle;
+                if (img && data.hero.image) img.src = data.hero.image;
+            }
+        }
+        if (data.about) {
+            const about = document.getElementById('about');
+            if (about) {
+                const img = about.querySelector('img');
+                const pBox = about.querySelector('.space-y-4');
+                const ul = about.querySelector('ul');
+                if (img && data.about.image) img.src = data.about.image;
+                if (pBox && Array.isArray(data.about.paragraphs)) {
+                    pBox.innerHTML = data.about.paragraphs.map(t => `<p class="text-lg text-graphite/80 leading-relaxed">${t}</p>`).join('');
+                }
+                if (ul && Array.isArray(data.about.bullets)) {
+                    ul.innerHTML = data.about.bullets.map(b => `<li class="flex items-center gap-2"><span class="text-powder">✓</span> ${b}</li>`).join('');
+                }
+            }
+        }
+
         if (Array.isArray(data.faq) && data.faq.length && typeof window.renderFaq === 'function') {
             window.renderFaq(data.faq);
         }

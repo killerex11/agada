@@ -191,9 +191,13 @@ html:not(.dark) [class*="text-graphite/"] {
     color: rgba(24, 22, 21, 0.88) !important;
 }
 
-/* Тёплая ночная тема */
-body, header, section, footer {
-    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+html.dark #page-preloader {
+    background-color: #161413 !important;
+    color: #F5EFE8 !important;
+}
+
+html.dark #page-preloader > div:first-child {
+    color: #F5EFE8 !important;
 }
 
 html.dark body,

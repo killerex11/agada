@@ -85,6 +85,66 @@ function initAuthFields() {
 function renderEditor() {
     const box = document.getElementById('admin-editor');
     if (!box) return;
+    
+    if (activeTab === 'about') {
+        const h = siteData.hero || (siteData.hero = {});
+        const a = siteData.about || (siteData.about = { paragraphs: [], bullets: [] });
+        const pText = Array.isArray(a.paragraphs) ? a.paragraphs.join('\n\n') : (a.paragraphs || '');
+        const bText = Array.isArray(a.bullets) ? a.bullets.join('\n') : (a.bullets || '');
+
+        box.innerHTML = `
+            <div class="adm-card" style="border-radius:24px;">
+                <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Главный экран (Hero)</h3>
+                <div class="adm-grid-2">
+                    <div><label class="adm-label">Главный заголовок</label><input data-hero="title" value="${(h.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div>
+                        <label class="adm-label">Главное фото</label>
+                        <input data-hero="image" value="${(h.image || '').replace(/"/g, '&quot;')}" class="adm-input">
+                        <input type="file" accept="image/*" data-up-section="hero" class="adm-input" style="margin-top:6px;">
+                    </div>
+                </div>
+                <label class="adm-label" style="margin-top:10px;">Подзаголовок под заголовком</label>
+                <textarea data-hero="subtitle" class="adm-textarea">${h.subtitle || ''}</textarea>
+            </div>
+            <div class="adm-card" style="border-radius:24px;">
+                <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Блок «Обо мне»</h3>
+                <div class="adm-grid-2">
+                    <div><label class="adm-label">Заголовок блока</label><input data-about="title" value="${(a.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div>
+                        <label class="adm-label">Фото специалиста</label>
+                        <input data-about="image" value="${(a.image || '').replace(/"/g, '&quot;')}" class="adm-input">
+                        <input type="file" accept="image/*" data-up-section="about" class="adm-input" style="margin-top:6px;">
+                    </div>
+                </div>
+                <label class="adm-label" style="margin-top:10px;">Текст «Обо мне» (каждый абзац с новой строки)</label>
+                <textarea data-about-arr="paragraphs" class="adm-textarea" style="min-height:150px;">${pText}</textarea>
+                <label class="adm-label" style="margin-top:10px;">Преимущества с галочкой (каждый пункт с новой строки)</label>
+                <textarea data-about-arr="bullets" class="adm-textarea">${bText}</textarea>
+            </div>`;
+
+        box.querySelectorAll('[data-hero]').forEach(el => el.oninput = () => { h[el.dataset.hero] = el.value; isDirty = true; });
+        box.querySelectorAll('[data-about]').forEach(el => el.oninput = () => { a[el.dataset.about] = el.value; isDirty = true; });
+        box.querySelectorAll('[data-about-arr]').forEach(el => el.oninput = () => {
+            a[el.dataset.aboutArr] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+            isDirty = true;
+        });
+        box.querySelectorAll('[data-up-section]').forEach(inp => {
+            inp.onchange = async () => {
+                const file = inp.files?.[0];
+                if (!file) return;
+                const sec = inp.dataset.upSection;
+                showStatus('Сжимаем и загружаем фото...');
+                try {
+                    const path = await uploadCompressedImage(file);
+                    siteData[sec].image = path;
+                    isDirty = true;
+                    renderEditor();
+                    showStatus('Фото загружено! Нажмите «Сохранить на сайт».');
+                } catch (err) { showStatus(err.message, true); }
+            };
+        });
+        return;
+    }
 
     if (activeTab === 'contacts') {
         const c = siteData.contacts || {};
