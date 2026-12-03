@@ -139,13 +139,13 @@ function startCustomQuiz() {
                     <span class="inline-block px-4 py-1 rounded-full bg-powder/20 text-powder text-xs font-bold uppercase tracking-wider">Персональная рекомендация</span>
                     <h4 class="text-3xl font-heading font-bold text-graphite">${service.title}</h4>
                     <p class="text-graphite/80 max-w-lg mx-auto">${pick.reason}</p>
-                    <div class="flex justify-center gap-6 text-sm font-medium text-graphite/70 pt-2">
+                    <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-sm font-medium text-graphite/70 pt-2">
                         <span>Длительность: <strong class="text-graphite">${service.duration}</strong></span>
                         <span>Стоимость: <strong class="text-graphite">${service.price}</strong></span>
-                        <button type="button" id="quiz-details-btn" class="text-xs font-semibold text-powder hover:underline cursor-pointer">Подробнее о процедуре</button>
+                        <button type="button" id="quiz-details-btn" class="w-full sm:w-auto text-xs font-semibold text-powder hover:underline cursor-pointer">Подробнее о процедуре</button>
                     </div>
                     <div id="quiz-details-text" class="hidden max-w-lg mx-auto mt-2 p-4 rounded-2xl bg-white/60 border border-powder/20 text-xs text-graphite/80 leading-relaxed text-left">${(window.PROTOCOLS && window.PROTOCOLS[service.title]) || ''}</div>
-                    <div class="pt-4 flex flex-col sm:flex-row justify-center gap-3">
+                    <div class="pt-4 flex flex-col md:flex-row flex-wrap justify-center gap-3">
                         <a href="https://t.me/#" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
                             Записаться в Telegram
                         </a>
