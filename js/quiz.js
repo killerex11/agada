@@ -88,6 +88,7 @@ function startCustomQuiz() {
     function render() {
         if (currentStep < QUIZ_STEPS.length) {
             const step = QUIZ_STEPS[currentStep];
+            const prevProgress = (currentStep / QUIZ_STEPS.length) * 100;
             const progress = ((currentStep + 1) / QUIZ_STEPS.length) * 100;
 
             container.innerHTML = `
@@ -97,14 +98,14 @@ function startCustomQuiz() {
                         ${currentStep > 0 ? '<button id="quiz-back" class="text-powder font-medium hover:underline cursor-pointer">← Назад</button>' : ''}
                     </div>
                     <div class="w-full bg-powder/20 h-1.5 rounded-full overflow-hidden">
-                        <div class="bg-powder h-full transition-all duration-300" style="width: ${progress}%"></div>
+                        <div id="quiz-progress-fill" class="bg-powder h-full transition-all duration-500 ease-out" style="width: ${prevProgress}%"></div>
                     </div>
                     <h4 class="text-2xl font-heading font-bold text-graphite">${step.title}</h4>
                     <div class="grid grid-cols-1 gap-3">
                         ${step.options.map((opt, idx) => {
                             const isSelected = answers[currentStep]?.value === opt.value;
                             return `
-                                <button data-idx="${idx}" class="quiz-opt p-4 rounded-2xl border ${isSelected ? 'border-powder bg-powder/15' : 'border-powder/30 bg-white/60'} hover:border-powder hover:bg-powder/10 transition-all text-left text-graphite font-medium cursor-pointer">
+                                <button data-idx="${idx}" style="animation-delay: ${idx * 65}ms" class="quiz-opt p-4 rounded-2xl border ${isSelected ? 'border-powder bg-powder/15' : 'border-powder/30 bg-white/60'} hover:border-powder hover:bg-powder/10 text-left text-graphite font-medium cursor-pointer">
                                     ${opt.label}
                                 </button>
                             `;
@@ -113,11 +114,23 @@ function startCustomQuiz() {
                 </div>
             `;
 
+            requestAnimationFrame(() => {
+                const bar = document.getElementById('quiz-progress-fill');
+                if (bar) bar.style.width = `${progress}%`;
+            });
+
+            let locked = false;
             container.querySelectorAll('.quiz-opt').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    if (locked) return;
+                    locked = true;
+                    btn.classList.remove('border-powder/30', 'bg-white/60');
+                    btn.classList.add('border-powder', 'bg-powder/20', 'shadow-sm');
                     answers[currentStep] = step.options[btn.dataset.idx];
-                    currentStep++;
-                    render();
+                    setTimeout(() => {
+                        currentStep++;
+                        render();
+                    }, 180);
                 });
             });
 
@@ -135,7 +148,7 @@ function startCustomQuiz() {
             const tgText = encodeURIComponent(`Здравствуйте! Прошла подбор на сайте (${summary}). Хочу записаться на: ${service.title}`);
 
             container.innerHTML = `
-                <div class="text-center space-y-4 animate-step">
+                <div class="text-center space-y-4 quiz-result-card">
                     <span class="inline-block px-4 py-1 rounded-full bg-powder/20 text-powder text-xs font-bold uppercase tracking-wider">Персональная рекомендация</span>
                     <h4 class="text-3xl font-heading font-bold text-graphite">${service.title}</h4>
                     <p class="text-graphite/80 max-w-lg mx-auto">${pick.reason}</p>
@@ -144,9 +157,8 @@ function startCustomQuiz() {
                         <span>Стоимость: <strong class="text-graphite">${service.price}</strong></span>
                         <button type="button" id="quiz-details-btn" class="w-full sm:w-auto text-xs font-semibold text-powder hover:underline cursor-pointer">Подробнее о процедуре</button>
                     </div>
-                    <div id="quiz-details-text" class="hidden max-w-lg mx-auto mt-2 p-4 rounded-2xl bg-white/60 border border-powder/20 text-xs text-graphite/80 leading-relaxed text-left">${(window.PROTOCOLS && window.PROTOCOLS[service.title]) || ''}</div>
                     <div class="pt-4 flex flex-col md:flex-row flex-wrap justify-center gap-3">
-                        <a href="https://t.me/#" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
+                        <a href="https://t.me{tgText}" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 bg-powder text-white rounded-full font-bold hover:bg-opacity-90 transition-all">
                             Записаться в Telegram
                         </a>
                         <button id="quiz-edit-last" class="px-6 py-3.5 border border-powder/40 text-graphite rounded-full text-sm font-medium hover:border-powder cursor-pointer">
@@ -166,23 +178,18 @@ function startCustomQuiz() {
             document.getElementById('quiz-restart').addEventListener('click', () => {
                 answers.length = 0;
                 currentStep = 0;
-                render();
-            });
-
-            const detailsBtn = document.getElementById('quiz-details-btn');
-            const detailsText = document.getElementById('quiz-details-text');
-            if (detailsBtn && detailsText) {
-                detailsBtn.addEventListener('click', () => {
-                    window.openServiceModal(service.title, service.duration, service.price);
-                });
-            }
-        }
+        render();
+    });
+    const detailsBtn = document.getElementById('quiz-details-btn');
+    if (detailsBtn) {
+        detailsBtn.addEventListener('click', () => {
+        window.openServiceModal(service.title, service.duration, service.price);
+    });
     }
-
-
+    }
+    }
     render();
-}
-
-document.addEventListener('DOMContentLoaded', () => {
+    }
+    document.addEventListener('DOMContentLoaded', () => {
     setTimeout(startCustomQuiz, 50);
 });

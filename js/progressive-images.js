@@ -30,13 +30,12 @@ function initProgressiveImages() {
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     const isSlowOrSaveData = conn && (conn.saveData || ['slow-2g', '2g'].includes(conn.effectiveType));
 
-    const scanImages = () => {
-        document.querySelectorAll('img').forEach((img) => {
-            attachSkeleton(img);
-
-            if (isSlowOrSaveData) return;
-            const src = img.getAttribute('src') || '';
-            if (!src.includes('assets/images/') || img.dataset.hdLoaded) return;
+    const hdObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target;
+            hdObserver.unobserve(img);
+            if (isSlowOrSaveData || img.dataset.hdLoaded) return;
 
             const fullSrc = getFullImageSrc(img);
             if (!fullSrc) return;
@@ -47,6 +46,22 @@ function initProgressiveImages() {
                 img.dataset.hdLoaded = 'true';
             };
             loader.src = fullSrc;
+        });
+    }, { rootMargin: '200px' });
+
+    const scanImages = () => {
+        document.querySelectorAll('img').forEach((img) => {
+            if (!img.hasAttribute('fetchpriority')) {
+                img.loading = 'lazy';
+            }
+            img.decoding = 'async';
+            attachSkeleton(img);
+
+            const src = img.getAttribute('src') || '';
+            if (src.includes('assets/images/') && !img.dataset.hdObserved) {
+                img.dataset.hdObserved = 'true';
+                hdObserver.observe(img);
+            }
         });
     };
 

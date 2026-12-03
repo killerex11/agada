@@ -136,3 +136,104 @@ img.img-fade {
 img.img-fade.img-loaded {
     opacity: 1;
 }
+
+/* Плавный аккордеон FAQ */
+.faq-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.faq-item.is-open .faq-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.faq-collapse-inner {
+    overflow: hidden;
+}
+
+.faq-item.is-open .faq-icon {
+    transform: rotate(45deg);
+}
+
+/* Анимации квиза */
+@keyframes quizOptionIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.quiz-opt {
+    opacity: 0;
+    animation: quizOptionIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.quiz-opt:hover {
+    transform: translateX(5px);
+}
+
+.quiz-opt:active {
+    transform: scale(0.985);
+}
+
+.quiz-result-card {
+    animation: quizResultPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Контраст текста и акцентов в светлой теме */
+html:not(.dark) .text-powder {
+    color: #9C7556 !important;
+}
+
+html:not(.dark) [class*="text-graphite/"] {
+    color: rgba(24, 22, 21, 0.88) !important;
+}
+
+/* Тёплая ночная тема */
+body, header, section, footer {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+html.dark body,
+html.dark .bg-milk {
+    background-color: #161413 !important;
+    color: #F5EFE8 !important;
+}
+
+html.dark header {
+    background-color: rgba(22, 20, 19, 0.92) !important;
+}
+
+html.dark section[class*="bg-beige-card"] {
+    background-color: #1C1917 !important;
+}
+
+html.dark [class*="bg-beige-card"],
+html.dark [class*="bg-white"] {
+    background-color: #24201E !important;
+    color: #F5EFE8 !important;
+}
+
+html.dark .bg-powder,
+html.dark .tab-btn.active {
+    color: #161413 !important;
+}
+
+html.dark .tab-btn:not(.active) {
+    color: #F5EFE8 !important;
+}
+
+html.dark .text-graphite {
+    color: #F5EFE8 !important;
+}
+
+html.dark [class*="text-graphite/"] {
+    color: rgba(245, 239, 232, 0.88) !important;
+}
+
+html.dark .burger-line {
+    background-color: #F5EFE8 !important;
+}
+

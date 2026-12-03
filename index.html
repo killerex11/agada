@@ -6,14 +6,13 @@
     <title>Екатерина Поташенкова — косметолог-эстетист</title>
     <meta name="description" content="Профессиональные услуги косметологии. Запишитесь на консультацию!">
     
-    <!-- Google Fonts -->
+    <!-- Google Fonts (non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-
 
     <!-- Tailwind Configuration -->
     <script>
@@ -36,9 +35,10 @@
     </script>
 
     <link rel="stylesheet" href="css/custom.css">
-        <script src="js/quiz.js"></script>
-    <script src="js/faq.js"></script>
-    <script src="js/portfolio-slider.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/quiz.js" defer></script>
+    <script src="js/faq.js" defer></script>
+    <script src="js/portfolio-slider.js" defer></script>
 </head>
 <body class="bg-milk text-graphite antialiased">
     <!-- Page Preloader -->
@@ -59,7 +59,8 @@
             <!-- Logo -->
             <a href="#" class="block text-xl sm:text-2xl font-heading font-bold tracking-tight text-graphite shrink-0 hover:opacity-80 transition-opacity">
                 Екатерина Поташенкова
-                <div class="text-[10px] uppercase tracking-widest text-powder font-medium">косметолог-эстетист</div>
+                <div class="text-[11px] sm:text-xs uppercase tracking-[0.14em] text-powder font-semibold mt-0.5">косметолог-эстетист</div>
+
             </a>
 
             <!-- Desktop Navigation -->
@@ -138,6 +139,8 @@
                         <img 
                             src="assets/images/1.jpg" 
                             alt="Профессиональная процедура по уходу за лицом" 
+                            fetchpriority="high"
+                            decoding="async"
                             onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://w3.org\'><rect width=\'100%\' height=\'100%\' fill=\'#f2ede6\'/><text x=\'50%\' y=\'50%\' fill=\'%23c8a98e\' font-family=\'sans-serif\' font-size=\'16\' text-anchor=\'middle\'>Изображение недоступно</text></svg>';"
                             class="w-full h-[380px] sm:h-[500px] lg:h-[60vh] object-cover"
                         >
@@ -155,6 +158,8 @@
                         <img 
                             src="assets/images/5.webp" 
                             alt="Специалист" 
+                            loading="lazy"
+                            decoding="async"
                             class="rounded-[2rem] sm:rounded-[3rem] shadow-xl object-cover h-[380px] sm:h-[500px] w-full"
                             onerror="this.onerror=null; this.src='https://placehold.co/600x800';"
                         />

@@ -43,8 +43,12 @@ function initFaqSection() {
                             <span class="font-heading text-xl md:text-2xl font-bold text-graphite">${item.question}</span>
                             <span class="faq-icon text-powder text-2xl font-light shrink-0 transition-transform duration-300">+</span>
                         </button>
-                        <div class="faq-answer hidden px-6 pb-5 text-graphite/80 text-sm md:text-base leading-relaxed border-t border-powder/10 pt-4">
-                            ${item.answer}
+                        <div class="faq-collapse">
+                            <div class="faq-collapse-inner">
+                                <div class="px-6 pb-5 text-graphite/80 text-sm md:text-base leading-relaxed border-t border-powder/10 pt-4">
+                                    ${item.answer}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `).join('')}
@@ -57,20 +61,12 @@ function initFaqSection() {
     faqSection.querySelectorAll('.faq-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
             const item = btn.closest('.faq-item');
-            const answer = item.querySelector('.faq-answer');
-            const icon = item.querySelector('.faq-icon');
-            const isOpen = !answer.classList.contains('hidden');
+            const wasOpen = item.classList.contains('is-open');
 
-            // Закрываем остальные открытые пункты для аккуратности
-            faqSection.querySelectorAll('.faq-answer').forEach(el => el.classList.add('hidden'));
-            faqSection.querySelectorAll('.faq-icon').forEach(el => {
-                el.textContent = '+';
-                el.style.transform = 'rotate(0deg)';
-            });
+            faqSection.querySelectorAll('.faq-item').forEach(el => el.classList.remove('is-open'));
 
-            if (!isOpen) {
-                answer.classList.remove('hidden');
-                icon.textContent = '−';
+            if (!wasOpen) {
+                item.classList.add('is-open');
             }
         });
     });
