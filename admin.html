@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Панель управления — Екатерина Поташенкова</title>
+    <script>
+    if (sessionStorage.getItem('admin_auth') !== '1' || !localStorage.getItem('gh-token')) {
+    window.location.replace('index.html');
+    }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23C8A98E'/><text x='32' y='42' font-family='Georgia,serif' font-size='32' font-weight='bold' fill='%23FAF8F5' text-anchor='middle'>Е</text></svg>">
+    <link rel="stylesheet" href="css/tailwind.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/theme.js"></script>
+
+</head>
+<body>
+    <header class="adm-header">
+        <div class="adm-header-inner">
+            <div>
+                <h1 class="adm-title">Панель управления</h1>
+                <div class="adm-sub">Редактирование контента сайта</div>
+            </div>
+            <div class="adm-actions">
+                <button id="adm-theme-btn" type="button" class="adm-btn" title="Сменить тему">☀ / ☾</button>
+                <a href="index.html" class="adm-btn">← На сайт</a>
+                <button id="admin-logout-btn" type="button" class="adm-btn adm-btn-danger">Выйти</button>
+                <button id="admin-save-btn" type="button" class="adm-btn adm-btn-primary">Сохранить на сайт</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="adm-main">
+        <div id="admin-status" class="adm-status hidden"></div>
+
+        <details class="adm-card">
+            <summary style="font-weight:700; cursor:pointer;">Настройки публикации (GitHub API / Сервер)</summary>
+            <div class="adm-grid-2" style="margin-top:14px; margin-bottom:6px;">
+                <div>
+                    <label class="adm-label">GitHub логин</label>
+                    <input id="gh-owner" type="text" placeholder="killerex11" class="adm-input">
+                </div>
+                <div>
+                    <label class="adm-label">Репозиторий</label>
+                    <input id="gh-repo" type="text" placeholder="agada" class="adm-input">
+                </div>
+                <div>
+                    <label class="adm-label">Ключ доступа (Token)</label>
+                    <input id="gh-token" type="password" placeholder="github_pat_..." class="adm-input">
+                </div>
+            </div>
+        </details>
+
+        <div id="admin-tabs" class="adm-tabs">
+            <button type="button" data-tab="services" class="tab-btn active">Услуги и цены</button>
+            <button type="button" data-tab="portfolio" class="tab-btn">Работы До/После</button>
+            <button type="button" data-tab="about" class="tab-btn">О специалисте</button>
+            <button type="button" data-tab="reviews" class="tab-btn">Отзывы</button>
+            <button type="button" data-tab="faq" class="tab-btn">Частые вопросы</button>
+            <button type="button" class="tab-btn" data-tab="quiz">Квиз</button>
+            <button type="button" data-tab="contacts" class="tab-btn">Контакты</button>
+        </div>
+
+        <div id="admin-editor"></div>
+    </main>
+
+    <div id="adm-crop-modal" class="adm-modal-backdrop hidden">
+        <div class="adm-modal" style="max-width: 520px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 id="adm-crop-title" style="margin:0; font-family:'Cormorant Garamond',serif; font-size:24px;">Кадрирование фото</h3>
+                <button type="button" id="adm-crop-cancel-x" class="adm-btn" style="padding:4px 12px;">✕</button>
+            </div>
+            <p class="adm-sub" style="margin:0 0 14px; font-size:13px;">Перетащите фото внутри рамки и настройте масштаб — именно так кадр будет выглядеть на сайте.</p>
+            <div id="adm-crop-stage" class="adm-crop-stage">
+                <img id="adm-crop-img" src="" alt="Предпросмотр">
+                <div class="adm-crop-grid"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; margin:16px 0;">
+                <span style="font-size:12px; opacity:0.75;">Масштаб</span>
+                <input id="adm-crop-zoom" type="range" min="1" max="3" step="0.02" value="1" style="flex:1; accent-color:var(--adm-accent);">
+                <span id="adm-crop-zoom-val" style="font-size:12px; min-width:40px; text-align:right;">100%</span>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" id="adm-crop-cancel" class="adm-btn">Отмена</button>
+                <button type="button" id="adm-crop-apply" class="adm-btn adm-btn-primary">Применить и сжать в WebP</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
