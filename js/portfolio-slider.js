@@ -76,6 +76,7 @@ function initPortfolioSliders() {
 
         slider.addEventListener('mousedown', (e) => {
             if (e.target.closest('.ba-zoom-btn')) return;
+            e.stopPropagation();
             isDragging = true;
             moveSlider(e.clientX);
         });
@@ -90,13 +91,18 @@ function initPortfolioSliders() {
 
         slider.addEventListener('touchstart', (e) => {
             if (e.target.closest('.ba-zoom-btn')) return;
+            e.preventDefault();
+            e.stopPropagation();
             isDragging = true;
             moveSlider(e.touches[0].clientX);
-        }, { passive: true });
+        }, { passive: false });
 
         slider.addEventListener('touchmove', (e) => {
-            if (isDragging) moveSlider(e.touches[0].clientX);
-        }, { passive: true });
+            if (isDragging) {
+                e.preventDefault();
+                moveSlider(e.touches[0].clientX);
+            }
+        }, { passive: false });
 
         slider.addEventListener('touchend', () => {
             isDragging = false;
@@ -151,12 +157,12 @@ window.openPortfolioLightbox = function(beforeSrc, afterSrc, initialPercent = 50
         window.addEventListener('touchend', () => { dragging = false; });
     }
 
-    const loadHd = (imgEl, baseSrc) => {
+    const loadHd = (imgEl, baseSrc, fullSrc) => {
         imgEl.src = baseSrc;
-        const hdSrc = baseSrc.includes('-full.') ? baseSrc : baseSrc.replace(/(\.[^.]+)$/, '-full$1');
+        if (!fullSrc || fullSrc === baseSrc) return;
         const loader = new Image();
-        loader.onload = () => { imgEl.src = hdSrc; };
-        loader.src = hdSrc;
+        loader.onload = () => { imgEl.src = fullSrc; };
+        loader.src = fullSrc;
     };
 
     lb._onSync = onSync;

@@ -49,6 +49,11 @@ html {
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.ba-slider {
+    touch-action: none;
+    user-select: none;
+}
+
 .card-hover:hover {
     transform: translateY(-5px);
 }

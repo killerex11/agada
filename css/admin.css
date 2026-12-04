@@ -1,3 +1,6 @@
+.adm-main h1, .adm-main h2, .adm-main h3, .adm-header h1 { margin: 0; }
+.adm-card summary { list-style: revert; }
+
 :root {
     --adm-bg: #E5DDD0;
     --adm-card: #D9CFC0;
@@ -13,8 +16,9 @@ html.dark {
     --adm-card: #221F1D;
     --adm-input: #181615;
     --adm-text: #F5EFE8;
-    --adm-muted: rgba(245, 239, 232, 0.72);
-    --adm-border: rgba(200, 169, 142, 0.25);
+    --adm-muted: rgba(245, 239, 232, 0.85);
+    --adm-border: rgba(212, 180, 153, 0.35);
+    --adm-accent: #D4B499;
 }
 
 * { box-sizing: border-box; }
@@ -66,7 +70,7 @@ body {
 }
 .adm-btn:hover { border-color: var(--adm-accent); }
 .adm-btn-primary { background: var(--adm-accent); border-color: var(--adm-accent); color: #161413; font-weight: 700; }
-.adm-btn-danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); padding: 6px 14px; font-size: 12px; }
+.adm-btn-danger { color: #ff5252; border-color: rgba(255, 82, 82, 0.45); padding: 6px 14px; font-size: 12px; }
 
 .adm-status {
     padding: 14px 18px;

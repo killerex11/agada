@@ -1,6 +1,6 @@
-function esc(str) {
+const esc = window.esc || (str => {
     return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
+});
 
 async function applySiteData() {
     try {

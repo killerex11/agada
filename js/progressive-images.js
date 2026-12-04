@@ -2,7 +2,7 @@ function getFullImageSrc(img) {
 if (img.dataset.full) return img.dataset.full;
 const src = img.getAttribute('src') || '';
 if (!src || src.startsWith('data:') || src.startsWith('http')) return '';
-return src.replace(/(\.[^.]+)$/, '-full$1');
+return src;
 }
 
 function attachSkeleton(img) {
