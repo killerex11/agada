@@ -142,8 +142,12 @@ window.renderQuizAdmin = function renderQuizAdmin(box) {
 
         return `
             <div style="margin-top:12px;padding:14px;border-radius:16px;background:rgba(200,169,142,0.08);border:1px solid var(--adm-border);">
-                <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Настройка ветки: ${escAttr(titleLabel)}</div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                    <div style="font-weight:700;font-size:14px;">Настройка ветки: ${escAttr(titleLabel)}</div>
+                    ${quiz.routes[pathKey] ? `<button type="button" data-r-clear="${pathKey}" class="adm-btn adm-btn-danger" style="padding:4px 10px;font-size:12px;">Очистить ветку</button>` : ''}
+                </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+
                     ${!isLastStep ? `<button type="button" data-r-act="${pathKey}:next" class="adm-btn ${rule.action === 'next' || !rule.action ? 'adm-btn-primary' : ''}">→ Следующий шаг (${stepIdx + 2})</button>` : ''}
                     ${stepIdx + 2 < quiz.steps.length ? `<button type="button" data-r-act="${pathKey}:jump" class="adm-btn ${rule.action === 'jump' ? 'adm-btn-primary' : ''}">⤵ Пробросить через шаги</button>` : ''}
                     <button type="button" data-r-act="${pathKey}:result" class="adm-btn ${rule.action === 'result' || isLastStep ? 'adm-btn-primary' : ''}">✓ Завершить и назначить результат</button>
@@ -206,6 +210,9 @@ window.renderQuizAdmin = function renderQuizAdmin(box) {
                         <div>
                             <label class="adm-label">Подробный план действий (в окне «Подробнее»)</label>
                             <textarea data-r-fld="${pathKey}:planSteps" class="adm-textarea" style="min-height:95px;" placeholder="1-й визит: ...\nЧерез 7–10 дней: ...\nДомашний уход: ...">${rule.planSteps || ''}</textarea>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                            <button type="button" data-r-done="${pathKey}" class="adm-btn adm-btn-primary">✓ Готово (сохранить ветку)</button>
                         </div>
                     </div>
                 ` : ''}
@@ -272,11 +279,16 @@ window.renderQuizAdmin = function renderQuizAdmin(box) {
                     <h3 class="adm-title" style="font-size:22px;margin:0;">Матрица маршрутов и результатов квиза</h3>
                     <div style="font-size:12px;opacity:0.7;margin-top:2px;">Зелёные ветки настроены, красные ещё не имеют результата. На любом шаге можно завершить квиз или пробросить вопросы.</div>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                     <button type="button" id="q-toggle-red" class="adm-btn ${window._quizRedFilter ? 'adm-btn-primary' : ''}">
                         ${window._quizRedFilter ? '← Вернуться к пошаговому дереву' : `🔴 Показать пустые ветки (${redPaths.length})`}
                     </button>
-                    <button type="button" id="q-load-preset" class="adm-btn">Загрузить шаблон (5 вопросов с бюджетом)</button>
+                    ${(window.QUIZ_PRESETS && window.QUIZ_PRESETS.length) ? `
+                        <select id="q-preset-select" class="adm-input" style="width:auto;min-width:220px;padding:7px 12px;font-size:13px;">
+                            ${window.QUIZ_PRESETS.map((p, i) => `<option value="${i}">${escAttr(p.name)}</option>`).join('')}
+                        </select>
+                        <button type="button" id="q-load-preset" class="adm-btn">Применить шаблон</button>
+                    ` : ''}
                 </div>
             </div>
             ${navigatorBodyHtml}
@@ -341,9 +353,12 @@ window.renderQuizAdmin = function renderQuizAdmin(box) {
     });
 
     document.getElementById('q-load-preset')?.addEventListener('click', () => {
-        if (!confirm('Заменить текущие вопросы на шаблон из 5 вопросов с бюджетом?')) return;
-        quiz.steps = JSON.parse(JSON.stringify(DEFAULT_5_STEPS));
-        quiz.routes = {};
+        const idx = Number(document.getElementById('q-preset-select')?.value || 0);
+        const preset = (window.QUIZ_PRESETS || [])[idx];
+        if (!preset) return;
+        if (!confirm(`Заменить текущие вопросы и маршруты на шаблон «${preset.name}»?`)) return;
+        quiz.steps = JSON.parse(JSON.stringify(preset.steps || []));
+        quiz.routes = typeof preset.buildRoutes === 'function' ? preset.buildRoutes(quiz.steps) : JSON.parse(JSON.stringify(preset.routes || {}));
         window._quizNavStack = [];
         isDirty = true;
         renderEditor();
@@ -396,11 +411,35 @@ window.renderQuizAdmin = function renderQuizAdmin(box) {
         };
     });
 
+    box.querySelectorAll('[data-r-done]').forEach(btn => {
+        btn.onclick = () => {
+            const pathKey = btn.dataset.rDone;
+            window.logAdminChange?.('Квиз', `Сохранена настройка ветки (${pathKey})`);
+            window._quizNavStack = [];
+            isDirty = true;
+            renderEditor();
+        };
+    });
+
+    box.querySelectorAll('[data-r-clear]').forEach(btn => {        btn.onclick = () => {
+            const pathKey = btn.dataset.rClear;
+            if (!confirm('Очистить настройки этой ветки и вложенных в неё ответов?')) return;
+            delete quiz.routes[pathKey];
+            Object.keys(quiz.routes).forEach(k => {
+                if (k.startsWith(pathKey + '-')) delete quiz.routes[k];
+            });
+            window.logAdminChange?.('Квиз', `Очищена ветка маршрута (${pathKey})`);
+            isDirty = true;
+            renderEditor();
+        };
+    });
+
     box.querySelectorAll('[data-r-delsrv]').forEach(btn => {
         btn.onclick = () => {
             const [pathKey, sIdx] = btn.dataset.rDelsrv.split(':');
             const r = ensureRule(pathKey, 0);
             if (Array.isArray(r.serviceIds)) r.serviceIds.splice(Number(sIdx), 1);
+            window.logAdminChange?.('Квиз', `Удалена процедура из серии (${pathKey})`);
             isDirty = true;
             renderEditor();
         };
