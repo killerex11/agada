@@ -70,6 +70,29 @@
         <div id="admin-editor"></div>
     </main>
 
+    <div id="adm-crop-modal" class="adm-modal-backdrop hidden">
+        <div class="adm-modal" style="max-width: 520px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 id="adm-crop-title" style="margin:0; font-family:'Cormorant Garamond',serif; font-size:24px;">Кадрирование фото</h3>
+                <button type="button" id="adm-crop-cancel-x" class="adm-btn" style="padding:4px 12px;">✕</button>
+            </div>
+            <p class="adm-sub" style="margin:0 0 14px; font-size:13px;">Перетащите фото внутри рамки и настройте масштаб — именно так кадр будет выглядеть на сайте.</p>
+            <div id="adm-crop-stage" class="adm-crop-stage">
+                <img id="adm-crop-img" src="" alt="Предпросмотр">
+                <div class="adm-crop-grid"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; margin:16px 0;">
+                <span style="font-size:12px; opacity:0.75;">Масштаб</span>
+                <input id="adm-crop-zoom" type="range" min="1" max="3" step="0.02" value="1" style="flex:1; accent-color:var(--adm-accent);">
+                <span id="adm-crop-zoom-val" style="font-size:12px; min-width:40px; text-align:right;">100%</span>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" id="adm-crop-cancel" class="adm-btn">Отмена</button>
+                <button type="button" id="adm-crop-apply" class="adm-btn adm-btn-primary">Применить и сжать в WebP</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/admin.js"></script>
 </body>
 </html>

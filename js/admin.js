@@ -13,64 +13,161 @@ function showStatus(msg, isError = false) {
     el.classList.remove('hidden');
 }
 
-function uploadCompressedImage(file) {
+const CROP_PRESETS = {
+    hero: { title: 'Главное фото (Hero)', stageW: 270, stageH: 360, outW: 720, outH: 960 },
+    about: { title: 'Фото специалиста', stageW: 280, stageH: 350, outW: 720, outH: 900 },
+    portfolio: { title: 'Карточка До/После', stageW: 340, stageH: 255, outW: 800, outH: 600 }
+};
+
+function openImageCropper(file, presetKey = 'portfolio') {
     if (!file || !file.type.startsWith('image/')) {
         return Promise.reject(new Error('Выберите изображение'));
     }
+    const preset = CROP_PRESETS[presetKey] || CROP_PRESETS.portfolio;
 
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.readAsDataURL(file);
+        reader.onerror = () => reject(new Error('Ошибка чтения файла'));
         reader.onload = (e) => {
             const img = new Image();
-            img.src = e.target.result;
+            img.onerror = () => reject(new Error('Не удалось открыть изображение'));
             img.onload = () => {
-                const canvas = document.createElement('canvas');
-                let width = img.width;
-                let height = img.height;
+                const modal = document.getElementById('adm-crop-modal');
+                const stage = document.getElementById('adm-crop-stage');
+                const preview = document.getElementById('adm-crop-img');
+                const zoomInput = document.getElementById('adm-crop-zoom');
+                const zoomVal = document.getElementById('adm-crop-zoom-val');
+                const titleEl = document.getElementById('adm-crop-title');
 
-                if (width > 1200) {
-                    height *= 1200 / width;
-                    width = 1200;
-                }
+                titleEl.textContent = preset.title;
+                stage.style.width = preset.stageW + 'px';
+                stage.style.height = preset.stageH + 'px';
+                preview.src = e.target.result;
 
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
+                const baseScale = Math.max(preset.stageW / img.width, preset.stageH / img.height);
+                let zoom = 1;
+                let offsetX = (preset.stageW - img.width * baseScale) / 2;
+                let offsetY = (preset.stageH - img.height * baseScale) / 2;
+                let dragging = false;
+                let startX = 0;
+                let startY = 0;
 
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                const base64Data = dataUrl.split(',')[1];
-                const fileName = `assets/images/${Date.now()}.jpg`;
+                const clampOffsets = () => {
+                    const w = img.width * baseScale * zoom;
+                    const h = img.height * baseScale * zoom;
+                    offsetX = Math.min(0, Math.max(preset.stageW - w, offsetX));
+                    offsetY = Math.min(0, Math.max(preset.stageH - h, offsetY));
+                };
 
-                const owner = localStorage.getItem('gh-owner') || 'killerex11';
-                const repo = localStorage.getItem('gh-repo') || 'agada';
-                const token = localStorage.getItem('gh-token');
+                const renderTransform = () => {
+                    clampOffsets();
+                    const s = baseScale * zoom;
+                    preview.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${s})`;
+                    zoomVal.textContent = Math.round(zoom * 100) + '%';
+                };
 
-                if (!owner || !repo || !token) {
-                    reject(new Error('Не настроены параметры GitHub (owner, repo, token)'));
-                    return;
-                }
+                zoomInput.value = '1';
+                renderTransform();
+                modal.classList.remove('hidden');
 
-                fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${fileName}`, {
-                    method: 'PUT',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message: `Upload ${fileName}`,
-                        content: base64Data
-                    })
-                }).then(res => {
-                    if (res.ok) resolve(fileName);
-                    else reject(new Error(`Ошибка загрузки: ${res.status}`));
-                }).catch(err => reject(err));
+                zoomInput.oninput = () => {
+                    const prevScale = baseScale * zoom;
+                    zoom = parseFloat(zoomInput.value) || 1;
+                    const nextScale = baseScale * zoom;
+                    const cx = preset.stageW / 2;
+                    const cy = preset.stageH / 2;
+                    offsetX = cx - ((cx - offsetX) / prevScale) * nextScale;
+                    offsetY = cy - ((cy - offsetY) / prevScale) * nextScale;
+                    renderTransform();
+                };
+
+                const onDown = (clientX, clientY) => {
+                    dragging = true;
+                    startX = clientX - offsetX;
+                    startY = clientY - offsetY;
+                };
+                const onMove = (clientX, clientY) => {
+                    if (!dragging) return;
+                    offsetX = clientX - startX;
+                    offsetY = clientY - startY;
+                    renderTransform();
+                };
+                const onUp = () => { dragging = false; };
+
+                stage.onmousedown = (ev) => { ev.preventDefault(); onDown(ev.clientX, ev.clientY); };
+                stage.ontouchstart = (ev) => { if (ev.touches && ev.touches[0]) onDown(ev.touches[0].clientX, ev.touches[0].clientY); };
+                const winMove = (ev) => onMove(ev.clientX, ev.clientY);
+                const winTouchMove = (ev) => { if (dragging && ev.touches && ev.touches[0]) { ev.preventDefault(); onMove(ev.touches[0].clientX, ev.touches[0].clientY); } };
+                window.addEventListener('mousemove', winMove);
+                window.addEventListener('mouseup', onUp);
+                window.addEventListener('touchmove', winTouchMove, { passive: false });
+                window.addEventListener('touchend', onUp);
+
+                const cleanup = () => {
+                    modal.classList.add('hidden');
+                    window.removeEventListener('mousemove', winMove);
+                    window.removeEventListener('mouseup', onUp);
+                    window.removeEventListener('touchmove', winTouchMove);
+                    window.removeEventListener('touchend', onUp);
+                };
+
+                const cancel = () => {
+                    cleanup();
+                    reject(new Error('Кадрирование отменено'));
+                };
+                document.getElementById('adm-crop-cancel').onclick = cancel;
+                document.getElementById('adm-crop-cancel-x').onclick = cancel;
+
+                document.getElementById('adm-crop-apply').onclick = () => {
+                    const s = baseScale * zoom;
+                    const sx = Math.max(0, -offsetX / s);
+                    const sy = Math.max(0, -offsetY / s);
+                    const sw = Math.min(img.width - sx, preset.stageW / s);
+                    const sh = Math.min(img.height - sy, preset.stageH / s);
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = preset.outW;
+                    canvas.height = preset.outH;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, preset.outW, preset.outH);
+
+                    cleanup();
+                    resolve(canvas.toDataURL('image/webp', 0.84));
+                };
             };
+            img.src = e.target.result;
         };
-        reader.onerror = (e) => reject(new Error('Ошибка чтения файла'));
+        reader.readAsDataURL(file);
     });
+}
+
+async function uploadCompressedImage(file, presetKey = 'portfolio') {
+    const dataUrl = await openImageCropper(file, presetKey);
+    const base64Data = dataUrl.split(',')[1];
+    const fileName = `assets/images/${Date.now()}.webp`;
+
+    const owner = localStorage.getItem('gh-owner') || 'killerex11';
+    const repo = localStorage.getItem('gh-repo') || 'agada';
+    const token = localStorage.getItem('gh-token');
+
+    if (!owner || !repo || !token) {
+        throw new Error('Не настроены параметры GitHub (owner, repo, token)');
+    }
+
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${fileName}`, {
+        method: 'PUT',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            message: `Upload ${fileName}`,
+            content: base64Data
+        })
+    });
+    if (!res.ok) throw new Error(`Ошибка загрузки: ${res.status}`);
+    return fileName;
 }
 
 function initAuthFields() {
@@ -133,9 +230,9 @@ function renderEditor() {
                 const file = inp.files?.[0];
                 if (!file) return;
                 const sec = inp.dataset.upSection;
-                showStatus('Сжимаем и загружаем фото...');
+                showStatus('Настройте кадр и загрузите фото...');
                 try {
-                    const path = await uploadCompressedImage(file);
+                    const path = await uploadCompressedImage(file, sec);
                     siteData[sec].image = path;
                     isDirty = true;
                     renderEditor();
