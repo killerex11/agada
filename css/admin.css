@@ -173,3 +173,18 @@ body {
         linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
     background-size: 33.333% 33.333%;
 }
+
+.adm-card > div:last-child {
+    flex-wrap: wrap;
+}
+
+.adm-card [data-edit-srv],
+.adm-card [data-edit-pf],
+.adm-card [data-edit-item] {
+    flex: 1 1 100% !important;
+    order: -1;
+}
+
+.adm-card .adm-btn-danger {
+    margin-left: auto;
+}

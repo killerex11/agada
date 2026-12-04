@@ -10,6 +10,14 @@ function collectImagePaths(obj) {
     return new Set(matches);
 }
 
+function moveArrayItem(arr, fromIdx, toIdx) {
+    if (!Array.isArray(arr) || toIdx < 0 || toIdx >= arr.length) return;
+    const [moved] = arr.splice(fromIdx, 1);
+    arr.splice(toIdx, 0, moved);
+    isDirty = true;
+    renderEditor();
+}
+
 
 function showStatus(msg, isError = false) {
     const el = document.getElementById('admin-status');
@@ -191,101 +199,177 @@ function renderEditor() {
     const box = document.getElementById('admin-editor');
     if (!box) return;
     
-    if (activeTab === 'about') {
-        const h = siteData.hero || (siteData.hero = {});
-        const a = siteData.about || (siteData.about = { paragraphs: [], bullets: [] });
-        const pText = Array.isArray(a.paragraphs) ? a.paragraphs.join('\n\n') : (a.paragraphs || '');
-        const bText = Array.isArray(a.bullets) ? a.bullets.join('\n') : (a.bullets || '');
+        if (activeTab === 'about') {
+            const h = siteData.hero || (siteData.hero = {});
+            if (!Array.isArray(h.stats) || h.stats.length < 3) {
+                h.stats = [
+                    { value: '10+', label: 'лет опыта' },
+                    { value: '500+', label: 'довольных лиц' },
+                    { value: '100%', label: 'безопасно' }
+                ];
+            }
+            const a = siteData.about || (siteData.about = { paragraphs: [], bullets: [] });
+            const pText = Array.isArray(a.paragraphs) ? a.paragraphs.join('\n\n') : (a.paragraphs || '');
+            const bText = Array.isArray(a.bullets) ? a.bullets.join('\n') : (a.bullets || '');
 
-        box.innerHTML = `
-            <div class="adm-card" style="border-radius:24px;">
-                <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Главный экран (Hero)</h3>
-                <div class="adm-grid-2">
-                    <div><label class="adm-label">Главный заголовок</label><input data-hero="title" value="${(h.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                    <div>
-                        <label class="adm-label">Главное фото</label>
-                        <input data-hero="image" value="${(h.image || '').replace(/"/g, '&quot;')}" class="adm-input">
-                        <input type="file" accept="image/*" data-up-section="hero" class="adm-input" style="margin-top:6px;">
+            box.innerHTML = `
+                <div class="adm-card" style="border-radius:24px;">
+                    <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Главный экран (Hero)</h3>
+                    <div style="margin-bottom:12px;"><label class="adm-label">Бейдж над заголовком</label><input data-hero="badge" value="${(h.badge || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div class="adm-grid-2">
+                        <div><label class="adm-label">Главный заголовок</label><input data-hero="title" value="${(h.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div>
+                            <label class="adm-label">Главное фото</label>
+                            <input data-hero="image" value="${(h.image || '').replace(/"/g, '&quot;')}" class="adm-input">
+                            <input type="file" accept="image/*" data-up-section="hero" class="adm-input" style="margin-top:6px;">
+                        </div>
+                    </div>
+                    <label class="adm-label" style="margin-top:10px;">Подзаголовок под заголовком</label>
+                    <textarea data-hero="subtitle" class="adm-textarea">${h.subtitle || ''}</textarea>
+                    <label class="adm-label" style="margin-top:10px;">Карточки статистики (3 блока)</label>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+                        ${h.stats.slice(0, 3).map((st, idx) => `
+                            <div style="padding:10px;border:1px solid var(--adm-border);border-radius:14px;">
+                                <input data-stat-val="${idx}" value="${(st.value || '').replace(/"/g, '&quot;')}" placeholder="10+" class="adm-input" style="margin-bottom:6px;font-weight:700;">
+                                <input data-stat-lbl="${idx}" value="${(st.label || '').replace(/"/g, '&quot;')}" placeholder="лет опыта" class="adm-input">
+                            </div>
+                        `).join('')}
                     </div>
                 </div>
-                <label class="adm-label" style="margin-top:10px;">Подзаголовок под заголовком</label>
-                <textarea data-hero="subtitle" class="adm-textarea">${h.subtitle || ''}</textarea>
-            </div>
-            <div class="adm-card" style="border-radius:24px;">
-                <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Блок «Обо мне»</h3>
-                <div class="adm-grid-2">
-                    <div><label class="adm-label">Заголовок блока</label><input data-about="title" value="${(a.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                    <div>
-                        <label class="adm-label">Фото специалиста</label>
-                        <input data-about="image" value="${(a.image || '').replace(/"/g, '&quot;')}" class="adm-input">
-                        <input type="file" accept="image/*" data-up-section="about" class="adm-input" style="margin-top:6px;">
+                <div class="adm-card" style="border-radius:24px;">
+                    <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Блок «Обо мне»</h3>
+                    <div class="adm-grid-2">
+                        <div><label class="adm-label">Заголовок блока</label><input data-about="title" value="${(a.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div>
+                            <label class="adm-label">Фото специалиста</label>
+                            <input data-about="image" value="${(a.image || '').replace(/"/g, '&quot;')}" class="adm-input">
+                            <input type="file" accept="image/*" data-up-section="about" class="adm-input" style="margin-top:6px;">
+                        </div>
                     </div>
-                </div>
-                <label class="adm-label" style="margin-top:10px;">Текст «Обо мне» (каждый абзац с новой строки)</label>
-                <textarea data-about-arr="paragraphs" class="adm-textarea" style="min-height:150px;">${pText}</textarea>
-                <label class="adm-label" style="margin-top:10px;">Преимущества с галочкой (каждый пункт с новой строки)</label>
-                <textarea data-about-arr="bullets" class="adm-textarea">${bText}</textarea>
-            </div>`;
+                    <label class="adm-label" style="margin-top:10px;">Текст «Обо мне» (каждый абзац с новой строки)</label>
+                    <textarea data-about-arr="paragraphs" class="adm-textarea" style="min-height:150px;">${pText}</textarea>
+                    <label class="adm-label" style="margin-top:10px;">Преимущества с галочкой (каждый пункт с новой строки)</label>
+                    <textarea data-about-arr="bullets" class="adm-textarea">${bText}</textarea>
+                </div>`;
 
-        box.querySelectorAll('[data-hero]').forEach(el => el.oninput = () => { h[el.dataset.hero] = el.value; isDirty = true; });
-        box.querySelectorAll('[data-about]').forEach(el => el.oninput = () => { a[el.dataset.about] = el.value; isDirty = true; });
-        box.querySelectorAll('[data-about-arr]').forEach(el => el.oninput = () => {
-            a[el.dataset.aboutArr] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
-            isDirty = true;
-        });
-        box.querySelectorAll('[data-up-section]').forEach(inp => {
-            inp.onchange = async () => {
-                const file = inp.files?.[0];
-                if (!file) return;
-                const sec = inp.dataset.upSection;
-                showStatus('Настройте кадр и загрузите фото...');
-                try {
-                    const path = await uploadCompressedImage(file, sec);
-                    siteData[sec].image = path;
-                    isDirty = true;
-                    renderEditor();
-                    showStatus('Фото загружено! Нажмите «Сохранить на сайт».');
-                } catch (err) { showStatus(err.message, true); }
-            };
-        });
-        return;
-    }
-
-    if (activeTab === 'contacts') {
-        const c = siteData.contacts || {};
-        const fields = [
-            ['name', 'Имя специалиста'], ['subtitle', 'Подпись под именем'],
-            ['telegram', 'Ссылка Telegram'], ['whatsapp', 'Ссылка WhatsApp'],
-            ['address', 'Адрес студии'], ['hours', 'Часы работы']
-        ];
-        box.innerHTML = `<div class="adm-card"><div class="adm-grid-2">
-            ${fields.map(([key, label]) => `
-                <div>
-                    <label class="adm-label">${label}</label>
-                    <input data-contact="${key}" value="${(c[key] || '').replace(/"/g, '&quot;')}" class="adm-input">
-                </div>
-            `).join('')}
-        </div></div>`;
-        box.querySelectorAll('[data-contact]').forEach(inp => {
-            inp.addEventListener('input', () => {
-                siteData.contacts[inp.dataset.contact] = inp.value;
+            box.querySelectorAll('[data-hero]').forEach(el => el.oninput = () => { h[el.dataset.hero] = el.value; isDirty = true; });
+            box.querySelectorAll('[data-stat-val]').forEach(el => el.oninput = () => { h.stats[Number(el.dataset.statVal)].value = el.value; isDirty = true; });
+            box.querySelectorAll('[data-stat-lbl]').forEach(el => el.oninput = () => { h.stats[Number(el.dataset.statLbl)].label = el.value; isDirty = true; });
+            box.querySelectorAll('[data-about]').forEach(el => el.oninput = () => { a[el.dataset.about] = el.value; isDirty = true; });
+            box.querySelectorAll('[data-about-arr]').forEach(el => el.oninput = () => {
+                a[el.dataset.aboutArr] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
                 isDirty = true;
             });
-        });
-        return;
-    }
+            box.querySelectorAll('[data-up-section]').forEach(inp => {
+                inp.onchange = async () => {
+                    const file = inp.files?.[0];
+                    if (!file) return;
+                    const sec = inp.dataset.upSection;
+                    showStatus('Настройте кадр и загрузите фото...');
+                    try {
+                        const path = await uploadCompressedImage(file, sec);
+                        siteData[sec].image = path;
+                        isDirty = true;
+                        renderEditor();
+                        showStatus('Фото загружено! Нажмите «Сохранить на сайт».');
+                    } catch (err) { showStatus(err.message, true); }
+                };
+            });
+            return;
+        }
 
-    if (activeTab === 'services') {
-        const openServiceForm = (idx) => {
-            const s = siteData.services[idx];
-            const html = `<div class="adm-grid-2">
-                <div><label class="adm-label">Категория</label><input data-f="category" value="${(s.category || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                <div><label class="adm-label">Название</label><input data-f="title" value="${(s.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                <div><label class="adm-label">Длительность</label><input data-f="duration" value="${(s.duration || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-                <div><label class="adm-label">Цена</label><input data-f="price" value="${(s.price || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
-            </div>
-            <label class="adm-label">Краткое описание</label><textarea data-f="description" class="adm-textarea">${s.description || ''}</textarea>
-            <label class="adm-label">Подробный протокол</label><textarea data-f="protocol" class="adm-textarea">${s.protocol || ''}</textarea>`;
+        if (activeTab === 'sections') {
+            const s = siteData.sections || (siteData.sections = {
+                metaTitle: '',
+                metaDescription: '',
+                quizTitle: '',
+                quizSubtitle: '',
+                servicesTitle: '',
+                servicesSubtitle: '',
+                portfolioTitle: '',
+                portfolioSubtitle: '',
+                reviewsTitle: '',
+                reviewsSubtitle: '',
+                contactsTitle: '',
+                contactsSubtitle: ''
+            });
+
+            box.innerHTML = `
+                <div class="adm-card" style="border-radius:24px;">
+                    <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">SEO-теги</h3>
+                    <div class="adm-grid-2">
+                        <div><label class="adm-label">Meta Title</label><input data-sec="metaTitle" value="${(s.metaTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Meta Description</label><textarea data-sec="metaDescription" class="adm-textarea">${s.metaDescription || ''}</textarea></div>
+                    </div>
+                </div>
+                <div class="adm-card" style="border-radius:24px;">
+                    <h3 class="adm-title" style="font-size:22px;margin-bottom:14px;">Заголовки секций</h3>
+                    <div class="adm-grid-2">
+                        <div><label class="adm-label">Заголовок Квиза</label><input data-sec="quizTitle" value="${(s.quizTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Подзаголовок Квиза</label><textarea data-sec="quizSubtitle" class="adm-textarea">${s.quizSubtitle || ''}</textarea></div>
+                    </div>
+                    <div class="adm-grid-2" style="margin-top:10px;">
+                        <div><label class="adm-label">Заголовок Услуг</label><input data-sec="servicesTitle" value="${(s.servicesTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Подзаголовок Услуг</label><textarea data-sec="servicesSubtitle" class="adm-textarea">${s.servicesSubtitle || ''}</textarea></div>
+                    </div>
+                    <div class="adm-grid-2" style="margin-top:10px;">
+                        <div><label class="adm-label">Заголовок Портфолио</label><input data-sec="portfolioTitle" value="${(s.portfolioTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Подзаголовок Портфолио</label><textarea data-sec="portfolioSubtitle" class="adm-textarea">${s.portfolioSubtitle || ''}</textarea></div>
+                    </div>
+                    <div class="adm-grid-2" style="margin-top:10px;">
+                        <div><label class="adm-label">Заголовок Отзывов</label><input data-sec="reviewsTitle" value="${(s.reviewsTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Подзаголовок Отзывов</label><textarea data-sec="reviewsSubtitle" class="adm-textarea">${s.reviewsSubtitle || ''}</textarea></div>
+                    </div>
+                    <div class="adm-grid-2" style="margin-top:10px;">
+                        <div><label class="adm-label">Бейдж над FAQ</label><input data-sec="faqBadge" value="${(s.faqBadge || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Заголовок FAQ</label><input data-sec="faqTitle" value="${(s.faqTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    </div>
+                    <div style="margin-top:10px;"><label class="adm-label">Подзаголовок FAQ</label><textarea data-sec="faqSubtitle" class="adm-textarea">${s.faqSubtitle || ''}</textarea></div>
+                    <div class="adm-grid-2" style="margin-top:10px;">
+                        <div><label class="adm-label">Заголовок Контактов</label><input data-sec="contactsTitle" value="${(s.contactsTitle || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                        <div><label class="adm-label">Подзаголовок Контактов</label><textarea data-sec="contactsSubtitle" class="adm-textarea">${s.contactsSubtitle || ''}</textarea></div>
+                    </div>
+                </div>`;
+
+            box.querySelectorAll('[data-sec]').forEach(el => el.oninput = () => { s[el.dataset.sec] = el.value; isDirty = true; });
+            return;
+        }
+
+        if (activeTab === 'contacts') {
+            const c = siteData.contacts || {};
+            const fields = [
+                ['name', 'Имя специалиста'], ['subtitle', 'Подпись под именем'],
+                ['telegram', 'Ссылка Telegram'], ['whatsapp', 'Ссылка WhatsApp'],
+                ['address', 'Адрес студии'], ['hours', 'Часы работы']
+            ];
+            box.innerHTML = `<div class="adm-card"><div class="adm-grid-2">
+                ${fields.map(([key, label]) => `
+                    <div>
+                        <label class="adm-label">${label}</label>
+                        <input data-contact="${key}" value="${(c[key] || '').replace(/"/g, '&quot;')}" class="adm-input">
+                    </div>
+                `).join('')}
+            </div></div>`;
+            box.querySelectorAll('[data-contact]').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    siteData.contacts[inp.dataset.contact] = inp.value;
+                    isDirty = true;
+                });
+            });
+            return;
+        }
+
+        if (activeTab === 'services') {
+            const openServiceForm = (idx) => {
+                const s = siteData.services[idx];
+                const html = `<div class="adm-grid-2">
+                    <div><label class="adm-label">Категория</label><input data-f="category" value="${(s.category || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div><label class="adm-label">Название</label><input data-f="title" value="${(s.title || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div><label class="adm-label">Длительность</label><input data-f="duration" value="${(s.duration || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                    <div><label class="adm-label">Цена</label><input data-f="price" value="${(s.price || '').replace(/"/g, '&quot;')}" class="adm-input"></div>
+                </div>
+                <label class="adm-label">Краткое описание</label><textarea data-f="description" class="adm-textarea">${s.description || ''}</textarea>
+                <label class="adm-label">Подробный протокол</label><textarea data-f="protocol" class="adm-textarea">${s.protocol || ''}</textarea>`;
             openEditModal(s.title || `Услуга #${idx + 1}`, html, (b) => {
                 b.querySelectorAll('[data-f]').forEach(el => {
                     el.oninput = () => {
@@ -299,21 +383,47 @@ function renderEditor() {
         const cats = ['Все', ...new Set(siteData.services.map(s => s.category).filter(Boolean))];
         if (!cats.includes(serviceCatFilter)) serviceCatFilter = 'Все';
         const items = siteData.services.map((s, idx) => ({ s, idx })).filter(({ s }) => serviceCatFilter === 'Все' || s.category === serviceCatFilter);
+        const parseSrvPrice = (p) => parseInt(String(p || '').replace(/[^\d]/g, ''), 10) || 0;
 
         box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center;">
             ${cats.map(c => `<button type="button" data-scat="${c}" class="adm-btn" style="${c === serviceCatFilter ? 'background:var(--adm-accent);color:#161413;border-color:var(--adm-accent);font-weight:700;' : ''}">${c}</button>`).join('')}
+            <button type="button" id="sort-price-btn" class="adm-btn" title="Упорядочить по стоимости">Цена ${window._srvPriceAsc ? '↑' : '↓'}</button>
             <button type="button" id="add-service-btn" class="adm-btn adm-btn-primary" style="margin-left:auto;">+ Добавить услугу</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
-            ${items.map(({ s, idx }) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
-                <span class="adm-sub" style="margin-bottom:6px;">${s.category || ''}</span>
-                <div class="font-heading" style="font-size:21px;font-weight:700;margin-bottom:8px;">${s.title || 'Без названия'}</div>
-                <p style="font-size:13px;color:var(--adm-muted);margin:0 0 14px;">${s.description || '—'}</p>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;margin-bottom:14px;"><span style="font-size:13px;color:var(--adm-accent);font-weight:600;">${s.duration || ''}</span><span style="font-weight:700;font-size:16px;">${s.price || ''}</span></div>
-                <div style="display:flex;gap:8px;"><button type="button" data-edit-srv="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-srv="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
-            </div>`).join('')}
+            ${items.map(({ s, idx }, pos) => {
+                const prevIdx = pos > 0 ? items[pos - 1].idx : -1;
+                const nextIdx = pos < items.length - 1 ? items[pos + 1].idx : -1;
+                return `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
+                    <span class="adm-sub" style="margin-bottom:6px;">${s.category || ''}</span>
+                    <div class="font-heading" style="font-size:21px;font-weight:700;margin-bottom:8px;">${s.title || 'Без названия'}</div>
+                    <p style="font-size:13px;color:var(--adm-muted);margin:0 0 14px;">${s.description || '—'}</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;margin-bottom:14px;"><span style="font-size:13px;color:var(--adm-accent);font-weight:600;">${s.duration || ''}</span><span style="font-weight:700;font-size:16px;">${s.price || ''}</span></div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <button type="button" data-swap-srv="${idx}:${prevIdx}" class="adm-btn" style="padding:6px 10px;" title="Выше" ${prevIdx < 0 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>←</button>
+                        <button type="button" data-swap-srv="${idx}:${nextIdx}" class="adm-btn" style="padding:6px 10px;" title="Ниже" ${nextIdx < 0 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>→</button>
+                        <button type="button" data-edit-srv="${idx}" class="adm-btn" style="flex:1;">Редактировать</button>
+                        <button type="button" data-del-srv="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
+                    </div>
+                </div>`;
+            }).join('')}
         </div>`;
-
+        box.querySelectorAll('[data-swap-srv]').forEach(b => b.onclick = () => {
+            const [a, c] = b.dataset.swapSrv.split(':').map(Number);
+            if (a < 0 || c < 0) return;
+            [siteData.services[a], siteData.services[c]] = [siteData.services[c], siteData.services[a]];
+            isDirty = true;
+            renderEditor();
+        });
+        document.getElementById('sort-price-btn')?.addEventListener('click', () => {
+            window._srvPriceAsc = !window._srvPriceAsc;
+            const dir = window._srvPriceAsc ? 1 : -1;
+            const targetIndices = items.map(x => x.idx);
+            const sorted = [...items].sort((a, b) => (parseSrvPrice(a.s.price) - parseSrvPrice(b.s.price)) * dir).map(x => x.s);
+            targetIndices.forEach((origIdx, i) => { siteData.services[origIdx] = sorted[i]; });
+            isDirty = true;
+            renderEditor();
+        });
         box.querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { serviceCatFilter = b.dataset.scat; renderEditor(); });
         box.querySelectorAll('[data-edit-srv]').forEach(b => b.onclick = () => openServiceForm(Number(b.dataset.editSrv)));
         box.querySelectorAll('[data-del-srv]').forEach(b => b.onclick = () => {
@@ -331,7 +441,7 @@ function renderEditor() {
         return;
     }
 
-    if (activeTab === 'portfolio') {
+    if (activeTab === 'portfolio') {    
         const list = siteData.portfolio || (siteData.portfolio = []);
         const openPortfolioForm = (idx) => {
             const item = list[idx];
@@ -386,7 +496,9 @@ function renderEditor() {
                         <div class="adm-label">Процедура</div><div style="margin-bottom:8px;">${item.procedure || '—'}</div>
                         <div class="adm-label">Результат</div><div>${item.result || '—'}</div>
                     </div>
-                    <div style="margin-top:auto;display:flex;gap:8px;">
+                    <div style="margin-top:auto;display:flex;gap:6px;align-items:center;">
+                        <button type="button" data-move-pf="${idx}:-1" class="adm-btn" style="padding:6px 10px;" title="Влево" ${idx === 0 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>←</button>
+                        <button type="button" data-move-pf="${idx}:1" class="adm-btn" style="padding:6px 10px;" title="Вправо" ${idx === list.length - 1 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>→</button>
                         <button type="button" data-edit-pf="${idx}" class="adm-btn" style="flex:1;">Редактировать</button>
                         <button type="button" data-del-pf="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
                     </div>
@@ -398,10 +510,12 @@ function renderEditor() {
             </button>
         </div>`;
     
+        box.querySelectorAll('[data-move-pf]').forEach(b => { b.onclick = () => { const [i, d] = b.dataset.movePf.split(':').map(Number); moveArrayItem(list, i, i + d); }; });
         box.querySelectorAll('[data-edit-pf]').forEach(b => { b.onclick = () => openPortfolioForm(Number(b.dataset.editPf)); });
         box.querySelectorAll('[data-del-pf]').forEach(b => { b.onclick = () => { list.splice(Number(b.dataset.delPf), 1); isDirty = true; renderEditor(); }; });
         document.getElementById('add-pf-btn')?.addEventListener('click', () => {
-            list.push({ beforeImg: 'assets/images/3.jpg', afterImg: 'assets/images/4.jpg', request: '', procedure: '', result: '' });
+            const defaultImg = list.length > 0 ? { beforeImg: list[0].beforeImg, afterImg: list[0].afterImg } : { beforeImg: 'assets/images/3.jpg', afterImg: 'assets/images/4.jpg' };
+            list.push({ ...defaultImg, request: '', procedure: '', result: '' });
             isDirty = true;
             renderEditor();
             openPortfolioForm(list.length - 1);
@@ -426,9 +540,13 @@ function renderEditor() {
         return;
     }
 
-    if (activeTab === 'quiz') {
+        if (activeTab === 'quiz') {
+        if (typeof window.renderQuizAdmin === 'function') {
+            window.renderQuizAdmin(box);
+            return;
+        }
+        const steps = siteData.quiz?.steps || (siteData.quiz = { steps: [] }).steps;
         const quiz = siteData.quiz || (siteData.quiz = { steps: [] });
-        const steps = quiz.steps || (quiz.steps = []);
         const openStepForm = (idx) => {
             const st = steps[idx];
             const optsHtml = (st.options || []).map((o, oi) => `<div style="margin-bottom:8px;"><input data-opt="${oi}" value="${(o.label || '').replace(/"/g, '&quot;')}" class="adm-input"></div>`).join('');
@@ -460,11 +578,17 @@ function renderEditor() {
     box.innerHTML = `<div style="display:grid;grid-template-columns:${isFaq ? 'repeat(auto-fill,minmax(360px,1fr))' : 'repeat(auto-fill,minmax(260px,1fr))'};gap:16px;">
         ${list.map((item, idx) => `<div class="adm-card" style="margin:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;">
             ${isFaq ? `<div class="font-heading" style="font-size:22px;font-weight:700;margin-bottom:8px;">${item.question || 'Без вопроса'}</div><div style="font-size:14px;color:var(--adm-muted);margin-bottom:16px;">${item.answer || '—'}</div>` : `<div style="color:var(--adm-accent);margin-bottom:10px;">★★★★★</div><p style="font-size:14px;font-style:italic;color:var(--adm-muted);margin:0 0 16px;">"${item.text || '—'}"</p><div style="border-top:1px solid var(--adm-border);padding-top:12px;margin-bottom:16px;margin-top:auto;"><div style="font-weight:700;font-size:14px;">${item.name || 'Имя'}</div><div style="font-size:12px;color:var(--adm-accent);">${item.procedure || 'Процедура'}</div></div>`}
-            <div style="margin-top:auto;display:flex;gap:8px;"><button type="button" data-edit-item="${idx}" class="adm-btn" style="flex:1;">Редактировать</button><button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button></div>
+            <div style="margin-top:auto;display:flex;gap:6px;align-items:center;">
+                <button type="button" data-move-item="${idx}:-1" class="adm-btn" style="padding:6px 10px;" title="Выше" ${idx === 0 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>←</button>
+                <button type="button" data-move-item="${idx}:1" class="adm-btn" style="padding:6px 10px;" title="Ниже" ${idx === list.length - 1 ? 'disabled style="padding:6px 10px;opacity:0.35;"' : ''}>→</button>
+                <button type="button" data-edit-item="${idx}" class="adm-btn" style="flex:1;">Редактировать</button>
+                <button type="button" data-del-item="${idx}" class="adm-btn adm-btn-danger">Удалить</button>
+            </div>
         </div>`).join('')}
         <button type="button" id="add-item-btn" class="adm-card" style="margin:0;min-height:${isFaq ? '96px' : '260px'};border-radius:24px;border:2px dashed var(--adm-border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--adm-accent);font-weight:700;"><span style="font-size:28px;">+</span><span>${cfg.addText}</span></button>
     </div>`;
 
+    box.querySelectorAll('[data-move-item]').forEach(el => el.addEventListener('click', () => { const [i, d] = el.dataset.moveItem.split(':').map(Number); moveArrayItem(list, i, i + d); }));
     box.querySelectorAll('[data-edit-item]').forEach(el => el.addEventListener('click', () => openItemForm(Number(el.dataset.editItem))));
     box.querySelectorAll('[data-del-item]').forEach(el => el.addEventListener('click', () => { list.splice(Number(el.dataset.delItem), 1); isDirty = true; renderEditor(); }));
     document.getElementById('add-item-btn')?.addEventListener('click', () => { list.push({ ...cfg.def }); isDirty = true; renderEditor(); openItemForm(list.length - 1); });

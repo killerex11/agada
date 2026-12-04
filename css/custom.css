@@ -288,3 +288,51 @@ html.dark .theme-orbit {
 html.dark .theme-moon { opacity: 0; }
 html.dark .theme-sun { opacity: 1; }
 
+/* Виджет доступности и режим высокого контраста */
+html.high-contrast body,
+html.high-contrast .bg-milk {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+}
+
+html.high-contrast [class*="bg-beige-card"],
+html.high-contrast [class*="bg-white"] {
+    background-color: #F7F5F0 !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+}
+
+html.high-contrast .text-graphite,
+html.high-contrast [class*="text-graphite/"],
+html.high-contrast .text-powder {
+    color: #000000 !important;
+}
+
+html.high-contrast.dark body,
+html.high-contrast.dark .bg-milk {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+}
+
+html.high-contrast.dark [class*="bg-beige-card"],
+html.high-contrast.dark [class*="bg-white"] {
+    background-color: #121212 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD580 !important;
+}
+
+html.high-contrast.dark .text-graphite,
+html.high-contrast.dark [class*="text-graphite/"],
+html.high-contrast.dark .text-powder {
+    color: #FFE099 !important;
+}
+
+#a11y-widget.is-scrolled:not(.is-open) {
+    opacity: 0.65;
+    transform: scale(0.9);
+}
+
+#a11y-widget.is-scrolled:not(.is-open):hover {
+    opacity: 1;
+    transform: scale(1);
+}

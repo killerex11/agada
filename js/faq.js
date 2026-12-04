@@ -31,12 +31,13 @@ window.renderFaq = function(items) {
     faqSection.id = 'faq';
     faqSection.className = 'py-20 bg-milk scroll-mt-24';
 
+    const secTexts = window.SITE_DATA?.sections || {};
     faqSection.innerHTML = `
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <span class="text-powder text-sm uppercase tracking-widest font-semibold">Важно знать</span>
-                <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite mt-2">Частые вопросы</h2>
-                <p class="text-graphite/70 mt-3 max-w-xl mx-auto">Ответила на самые популярные вопросы о подготовке, комфорте и восстановлении после процедур</p>
+                <span class="text-powder text-sm uppercase tracking-widest font-semibold">${esc(secTexts.faqBadge || 'Важно знать')}</span>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-graphite mt-2">${esc(secTexts.faqTitle || 'Частые вопросы')}</h2>
+                <p class="text-graphite/70 mt-3 max-w-xl mx-auto">${esc(secTexts.faqSubtitle || 'Ответила на самые популярные вопросы о подготовке, комфорте и восстановлении после процедур')}</p>
             </div>
             <div class="space-y-4" id="faq-list">
                 ${items.map((item, idx) => `

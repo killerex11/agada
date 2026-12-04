@@ -35,24 +35,73 @@ async function applySiteData() {
         if (data.contacts?.name) {
             const footerP = document.querySelector('footer p');
             if (footerP) footerP.textContent = `© 2026 ${data.contacts.name}. Все права защищены.`;
+            const preloader = document.getElementById('page-preloader');
+            if (preloader) {
+                const pName = preloader.querySelector('div:nth-child(1)');
+                const pSub = preloader.querySelector('div:nth-child(2)');
+                if (pName) pName.textContent = data.contacts.name;
+                if (pSub && data.contacts.subtitle) pSub.textContent = data.contacts.subtitle;
+            }
+            const logoLink = document.querySelector('header a[href="#"]');
+            if (logoLink) {
+                const logoSub = logoLink.querySelector('div');
+                if (logoLink.firstChild) logoLink.firstChild.textContent = data.contacts.name + '\n                ';
+                if (logoSub && data.contacts.subtitle) logoSub.textContent = data.contacts.subtitle;
+            }
+        }
+        if (data.sections) {
+            const s = data.sections;
+            if (s.metaTitle) document.title = s.metaTitle;
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc && s.metaDescription) metaDesc.setAttribute('content', s.metaDescription);
+
+            const setSecText = (sel, val) => {
+                const el = document.querySelector(sel);
+                if (el && val) el.textContent = val;
+            };
+            setSecText('#quiz-consultant h3', s.quizTitle);
+            setSecText('#quiz-consultant p', s.quizSubtitle);
+            setSecText('#services h2', s.servicesTitle);
+            setSecText('#services > div > div:first-child p', s.servicesSubtitle);
+            setSecText('#portfolio h2', s.portfolioTitle);
+            setSecText('#portfolio > div > div:first-child p', s.portfolioSubtitle);
+            setSecText('#reviews h2', s.reviewsTitle);
+            setSecText('#reviews > div > div:first-child p', s.reviewsSubtitle);
+            setSecText('#contacts h2', s.contactsTitle);
+            setSecText('#contacts > div > div > p:first-of-type', s.contactsSubtitle);
         }
         if (data.hero) {
             const sec = document.querySelector('main > section:first-child');
             if (sec) {
+                const badge = sec.querySelector('.rounded-full.uppercase');
                 const h1 = sec.querySelector('h1');
                 const sub = sec.querySelector('p');
                 const img = sec.querySelector('img');
+                if (badge && data.hero.badge) badge.textContent = data.hero.badge;
                 if (h1 && data.hero.title) h1.textContent = data.hero.title;
                 if (sub && data.hero.subtitle) sub.textContent = data.hero.subtitle;
                 if (img && data.hero.image) img.src = data.hero.image;
+                if (Array.isArray(data.hero.stats)) {
+                    const statCards = sec.querySelectorAll('.grid-cols-3 > div');
+                    data.hero.stats.forEach((st, idx) => {
+                        const card = statCards[idx];
+                        if (!card) return;
+                        const valEl = card.querySelector('div:first-child');
+                        const lblEl = card.querySelector('div:last-child');
+                        if (valEl && st.value) valEl.textContent = st.value;
+                        if (lblEl && st.label) lblEl.textContent = st.label;
+                    });
+                }
             }
         }
         if (data.about) {
             const about = document.getElementById('about');
             if (about) {
+                const h2 = about.querySelector('h2');
                 const img = about.querySelector('img');
                 const pBox = about.querySelector('.space-y-4');
                 const ul = about.querySelector('ul');
+                if (h2 && data.about.title) h2.textContent = data.about.title;
                 if (img && data.about.image) img.src = data.about.image;
                 if (pBox && Array.isArray(data.about.paragraphs)) {
                     pBox.innerHTML = data.about.paragraphs.map(t => `<p class="text-lg text-graphite/80 leading-relaxed">${esc(t)}</p>`).join('');
