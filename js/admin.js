@@ -2,6 +2,13 @@ let isDirty = false;
 let siteData = { contacts: {}, services: [], portfolio: [], reviews: [], faq: [] };
 let activeTab = 'services';
 let serviceCatFilter = 'Все';
+let initialImages = new Set();
+const sessionUploads = new Set();
+
+function collectImagePaths(obj) {
+    const matches = JSON.stringify(obj || {}).match(/assets\/images\/[^"\\]+/g) || [];
+    return new Set(matches);
+}
 
 
 function showStatus(msg, isError = false) {
@@ -167,6 +174,7 @@ async function uploadCompressedImage(file, presetKey = 'portfolio') {
         })
     });
     if (!res.ok) throw new Error(`Ошибка загрузки: ${res.status}`);
+    sessionUploads.add(fileName);
     return fileName;
 }
 
@@ -462,6 +470,20 @@ function renderEditor() {
     document.getElementById('add-item-btn')?.addEventListener('click', () => { list.push({ ...cfg.def }); isDirty = true; renderEditor(); openItemForm(list.length - 1); });
 }
 // Единый адаптер сохранения (сейчас GitHub API; при переезде на VPS заменить на fetch('/api/save'))
+async function deleteRepoFile(path, owner, repo, headers) {
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+    const getRes = await fetch(url, { headers });
+    if (!getRes.ok) return;
+    const { sha } = await getRes.json();
+    if (!sha) return;
+    await fetch(url, {
+        method: 'DELETE',
+        headers,
+        body: JSON.stringify({ message: `Remove replaced ${path}`, sha })
+    });
+}
+
+// Единый адаптер сохранения (сейчас GitHub API; при переезде на VPS заменить на fetch('/api/save'))
 async function saveSiteData(data) {
     const owner = localStorage.getItem('gh-owner') || 'killerex11';
     const repo = localStorage.getItem('gh-repo') || 'agada';
@@ -481,8 +503,24 @@ async function saveSiteData(data) {
         headers,
         body: JSON.stringify({ message: 'Update site-data.json via admin', content, ...(sha ? { sha } : {}) })
     });
+
     if (!putRes.ok) throw new Error(`Ошибка GitHub API (${putRes.status})`);
+
+    const currentPaths = collectImagePaths(data);
+    for (const path of initialImages) {
+        if (!currentPaths.has(path)) {
+            await deleteRepoFile(path, owner, repo, headers);
+        }
+    }
+    for (const path of sessionUploads) {
+        if (!currentPaths.has(path)) {
+            await deleteRepoFile(path, owner, repo, headers);
+        }
+    }
+    initialImages = currentPaths;
+    sessionUploads.clear();
 }
+
 
 document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('beforeunload', (e) => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -507,7 +545,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         const res = await fetch('data/site-data.json?v=' + Date.now());
-        if (res.ok) siteData = await res.json();
+        if (res.ok) {
+            siteData = await res.json();
+            initialImages = collectImagePaths(siteData);
+        }
     } catch (e) {
         showStatus('Не удалось загрузить data/site-data.json.', true);
     }
